@@ -1,0 +1,306 @@
+<devicedata>
+	<copyright>Copyright 2026 THEORY. All rights reserved.</copyright>
+	<creator>Steven Stogrin</creator>
+	<manufacturer>THEORY</manufacturer>
+	<name>Exhaust Fan Timer</name>
+	<model>Exhaust Fan Timer</model>
+	<created>10/21/2026 12:00</created>
+	<modified>12/30/2026 12:00</modified>
+	<version>2026123001</version>
+	<control>lua_gen</control>
+	<driver>DriverWorks</driver>
+	<controlmethod>other</controlmethod>
+	<combo>true</combo>
+	<composer_categories>
+		<category>Lighting</category>
+	</composer_categories>
+	<proxies>
+		<proxy proxybindingid="5001" name="Exhaust Fan Timer">exhaust_fan_timer</proxy>
+	</proxies>
+	<connections></connections>
+	<config>
+		<script jit="1" file="driver.lua"/>
+		<documentation file="www/documentation.html"/>
+		<properties>
+			<property>
+				<name>Header General</name>
+				<type>LABEL</type>
+				<default>General</default>
+			</property>
+			<property>
+				<name>Automation Enabled</name>
+				<type>LIST</type>
+				<items>
+					<item>Yes</item>
+					<item>No</item>
+				</items>
+				<default>Yes</default>
+				<readonly>false</readonly>
+			</property>
+
+			<property>
+				<name>Header Trigger</name>
+				<type>LABEL</type>
+				<default>Trigger Lights (any on = exhaust on)</default>
+			</property>
+			<property>
+				<name>Trigger Lights</name>
+				<type>DEVICE_SELECTOR</type>
+				<items>
+					<item>light.c4i</item>
+					<item>light_v2.c4i</item>
+					<item>outlet_light.c4i</item>
+				</items>
+				<multiselect>True</multiselect>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Minimum Level Counted As On (%)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>1</minimum>
+				<maximum>100</maximum>
+				<default>1</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Fan Start Delay (seconds)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>600</maximum>
+				<default>60</default>
+				<readonly>false</readonly>
+			</property>
+
+			<property>
+				<name>Header Exhaust</name>
+				<type>LABEL</type>
+				<default>Exhaust Devices (fans)</default>
+			</property>
+			<property>
+				<name>Exhaust Devices</name>
+				<type>DEVICE_SELECTOR</type>
+				<items>
+					<item>light.c4i</item>
+					<item>light_v2.c4i</item>
+					<item>outlet_light.c4i</item>
+				</items>
+				<multiselect>True</multiselect>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Run-On Time (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>240</maximum>
+				<default>15</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Manual Fan On Auto-Off</name>
+				<type>LIST</type>
+				<items>
+					<item>No</item>
+					<item>Yes</item>
+				</items>
+				<default>No</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Manual Fan On Auto-Off Time (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>1</minimum>
+				<maximum>240</maximum>
+				<default>30</default>
+				<readonly>false</readonly>
+			</property>
+
+			<property>
+				<name>Header Status</name>
+				<type>LABEL</type>
+				<default>Status</default>
+			</property>
+			<property>
+				<name>State</name>
+				<type>STRING</type>
+				<default>Idle</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Time Remaining</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Lights Currently On</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+
+			<property>
+				<name>Header Diagnostics</name>
+				<type>LABEL</type>
+				<default>Diagnostics</default>
+			</property>
+			<property>
+				<name>Device Diagnostics</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Recent Activity</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Debug Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+				<readonly>false</readonly>
+			</property>
+
+			<property>
+				<name>Header Updates</name>
+				<type>LABEL</type>
+				<default>Updates</default>
+			</property>
+			<property>
+				<name>Current Version</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Server Version</name>
+				<type>STRING</type>
+				<default>Not checked yet</default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Available Versions</name>
+				<type>LIST</type>
+				<items>
+					<item>(none)</item>
+				</items>
+				<default>(none)</default>
+			</property>
+			<property>
+				<name>Automatic Updates</name>
+				<type>LIST</type>
+				<items>
+					<item>Off</item>
+					<item>On</item>
+				</items>
+				<default>Off</default>
+			</property>
+			<property>
+				<name>Stable Days</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>90</maximum>
+				<default>7</default>
+			</property>
+			<property>
+				<name>Update Status</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+		</properties>
+		<commands>
+			<command>
+				<name>Enable Automation</name>
+				<description>Enable automation on NAME</description>
+			</command>
+			<command>
+				<name>Disable Automation</name>
+				<description>Disable automation on NAME</description>
+			</command>
+			<command>
+				<name>Turn Exhaust On</name>
+				<description>Turn exhaust on via NAME</description>
+			</command>
+			<command>
+				<name>Start Run-On Timer</name>
+				<description>Start run-on timer on NAME</description>
+			</command>
+			<command>
+				<name>Turn Exhaust Off Now</name>
+				<description>Turn exhaust off now via NAME</description>
+			</command>
+			<command>
+				<name>Cancel Run-On Timer</name>
+				<description>Cancel run-on timer on NAME (exhaust stays on)</description>
+			</command>
+			<command>
+				<name>Set Run-On Time</name>
+				<description>Set NAME run-on time to PARAM1 minutes</description>
+				<params>
+					<param>
+						<name>Minutes</name>
+						<type>RANGED_INTEGER</type>
+						<minimum>0</minimum>
+						<maximum>240</maximum>
+					</param>
+				</params>
+			</command>
+		</commands>
+		<actions>
+			<action>
+				<name>Refresh Devices</name>
+				<command>REFRESH</command>
+			</action>
+			<action>
+				<name>Test: Turn Exhaust On</name>
+				<command>TEST_ON</command>
+			</action>
+			<action>
+				<name>Test: Turn Exhaust Off</name>
+				<command>TEST_OFF</command>
+			</action>
+			<action>
+				<name>Check for Updates</name>
+				<command>UpdCheck</command>
+			</action>
+			<action>
+				<name>Install Selected Version</name>
+				<command>UpdInstallSelected</command>
+			</action>
+			<action>
+				<name>Update to Latest Stable</name>
+				<command>UpdInstallStable</command>
+			</action>
+		</actions>
+	</config>
+	<events>
+		<event>
+			<id>1</id>
+			<name>Exhaust Turned On</name>
+			<description>NAME turned the exhaust on</description>
+		</event>
+		<event>
+			<id>2</id>
+			<name>Run-On Timer Started</name>
+			<description>NAME run-on timer started</description>
+		</event>
+		<event>
+			<id>3</id>
+			<name>Exhaust Turned Off</name>
+			<description>NAME turned the exhaust off</description>
+		</event>
+		<event>
+			<id>4</id>
+			<name>Run-On Timer Cancelled</name>
+			<description>NAME run-on timer cancelled</description>
+		</event>
+	</events>
+</devicedata>
