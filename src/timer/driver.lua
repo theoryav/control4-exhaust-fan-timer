@@ -7,9 +7,9 @@
 	starts; when it expires the exhaust device(s) turn off.
 ]]
 
-DRIVER_VERSION = "2026.12.30.1"
+DRIVER_VERSION = "2026.12.30.2"
 UPDATE_REPO = "theoryav/control4-exhaust-fan-timer"
-DRIVER_FILE = "Exhaust Fan Timer.c4z"   -- published file name (has spaces)
+DRIVER_FILE = "exhaust_fan_timer.c4z"   -- published file name
 require("hub_reporter")
 require("theory_updater")
 
@@ -637,7 +637,7 @@ function DiagnosticsReport()
 end
 
 -- The updater replaces the file this device was added from; ask the controller for its
--- name (it has spaces) and fall back to the published name.
+-- name and fall back to the published name.
 function StoreFileName()
 	local name
 	pcall(function() name = C4:GetDriverFileName() end)

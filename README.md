@@ -11,7 +11,7 @@ entirely inside the Control4 system, with no cloud service or extra hardware.
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Exhaust Fan Timer | `Exhaust Fan Timer.c4z` | Device (own proxy, no connections) | 2026.12.30.1 | Watches trigger lights and switches exhaust devices on and off |
+| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2026.12.30.2 | Watches trigger lights and switches exhaust devices on and off |
 
 ## Features
 
@@ -39,7 +39,7 @@ entirely inside the Control4 system, with no cloud service or extra hardware.
 
 ## Tested equipment
 
-Nothing has been confirmed on real hardware with version 2026.12.30.1 yet. This table will list
+Nothing has been confirmed on real hardware yet. This table will list
 light and fan devices (model numbers) once they are confirmed.
 
 | Trigger / exhaust device | Type | Driver version | Verified | Notes |
@@ -72,7 +72,7 @@ light and fan devices (model numbers) once they are confirmed.
 
 ## Installation
 
-1. Download `Exhaust Fan Timer.c4z` from the [`c4z/`](c4z/) folder (newest date).
+1. Download `exhaust_fan_timer.c4z` from the [`c4z/`](c4z/) folder (newest date).
 2. In Composer Pro, add it to the room like any other driver. It needs no connections or bindings.
 3. In **Trigger Lights**, pick the lights to watch.
 4. In **Exhaust Devices**, pick the fan switch(es).
@@ -111,8 +111,8 @@ the one you pick with **Install Selected Version**. **Automatic Updates** (off b
 stable releases between 2 and 5 AM once they have been stable for **Stable Days**; releases marked
 critical install right away. Release notes and statuses are in [`releases.json`](releases.json).
 
-Versions are dates: `2026.12.30.1` is the first build of 30 December 2026 (driver.xml
-`<version>` 2026123001).
+Versions are dates: `2026.12.30.2` is the second build of 30 December 2026 (driver.xml
+`<version>` 2026123002).
 
 ## Driver Hub
 
@@ -144,20 +144,21 @@ Mode on. Remove anything personal (names, IP addresses) before posting.
 ## Building from source
 
 ```
-sh tools/build.sh          # writes c4z/<version>/Exhaust Fan Timer.c4z
+sh tools/build.sh          # writes c4z/<version>/exhaust_fan_timer.c4z
 ```
 
 Simulated tests (Lua 5.1, run from the repo root): `lua5.1 src/test/tests.lua`
 
 New release: bump `DRIVER_VERSION` in `src/timer/driver.lua`, `<version>` and `<modified>` in
 `src/timer/driver.xml`, build, then
-`python3 tools/releases.py add --manifest releases.json --release <version> --status beta --url-base https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/<version> "c4z/<version>/Exhaust Fan Timer.c4z"`.
+`python3 tools/releases.py add --manifest releases.json --release <version> --status beta --url-base https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/<version> c4z/<version>/exhaust_fan_timer.c4z`.
 
 ## Version history
 
 | Version | Date | Notes |
 |---|---|---|
-| 2026.12.30.1 | 2026-12-30 | Date-based versions, updates from GitHub, Driver Hub Diagnostics Report. Driver Version property replaced by Current Version. |
+| 2026.12.30.2 | 2026-12-30 | File renamed to `exhaust_fan_timer.c4z` (display name unchanged). |
+| 2026.12.30.1 | 2026-12-30 | Withdrawn (published as `Exhaust Fan Timer.c4z`). Date-based versions, updates from GitHub, Driver Hub Diagnostics Report. Driver Version property replaced by Current Version. |
 | 4 | 2026-12-30 | Debug Mode turns itself off after 10 minutes. |
 | 3 | 2026-10-21 | Fan Start Delay (default 60 s) replaces Turn-On Delay; the fan always runs on for the Run-On Time after the lights go off. |
 | 2 | 2026-10-21 | Renamed to Exhaust Fan Timer. |

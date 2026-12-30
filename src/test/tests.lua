@@ -159,32 +159,33 @@ local okBoot, errBoot = pcall(boot, d, nil, true)
 check("fresh install boots (" .. tostring(errBoot) .. ")", okBoot)
 check("fresh install idle", PROPS_OUT["State"] == "Idle")
 check("fresh install diagnostics", PROPS_OUT["Device Diagnostics"] == "No devices selected")
-check("current version shown", PROPS_OUT["Current Version"] == "2026.12.30.1")
+check("current version shown", PROPS_OUT["Current Version"] == DRIVER_VERSION)
 advance(3600)
 check("fresh install still idle after an hour", PROPS_OUT["State"] == "Idle" and #SENT == 0)
 -- empty PersistData table and a half-written one
 check("boots with empty PersistData", pcall(boot, d, {}, true))
 check("boots with partial PersistData", pcall(boot, d, { ExhaustRunOn = { mode = "RUN_ON" } }, true))
 
--- 17. Updater reads releases.json for this repo; file name with spaces kept as is
+-- 17. Updater reads releases.json for this repo
 boot()
 advance(90)
 check("update check requested", #URL_GETS >= 1 and URL_GETS[1]:find("theoryav/control4%-exhaust%-fan%-timer/main/releases.json") ~= nil)
-check("updater uses store file name", TheoryUpdater.cfg.file == "Exhaust Fan Timer.c4z")
+check("updater uses store file name", TheoryUpdater.cfg.file == "exhaust_fan_timer.c4z")
 local f = io.open("releases.json")
 if f then
 	local j = f:read("*a") f:close()
 	local m = TheoryUpdater.JsonDecode(j)
 	if m then
-		local e = TheoryUpdater.EntriesFor(m, "Exhaust Fan Timer.c4z")
-		check("manifest has entry for spaced name", #e >= 1)
-		check("manifest url encodes spaces", e[1] and e[1].file.url:find("Exhaust%%20Fan%%20Timer%.c4z$") ~= nil and not e[1].file.url:find(" "))
+		local e = TheoryUpdater.EntriesFor(m, "exhaust_fan_timer.c4z")
+		check("manifest has entry", #e >= 1 and e[1].version == DRIVER_VERSION)
+		check("manifest url", e[1] and e[1].file.url:find("/c4z/" .. DRIVER_VERSION .. "/exhaust_fan_timer%.c4z$") ~= nil)
+		check("withdrawn 2026.12.30.1 hidden", #TheoryUpdater.EntriesFor(m, "Exhaust Fan Timer.c4z") == 0)
 	end
 end
 STORE_NAME = nil  -- older OS without GetDriverFileName result
 boot()
-check("falls back to published name", TheoryUpdater.cfg.file == "Exhaust Fan Timer.c4z")
-STORE_NAME = "Exhaust Fan Timer.c4z"
+check("falls back to published name", TheoryUpdater.cfg.file == "exhaust_fan_timer.c4z")
+STORE_NAME = "exhaust_fan_timer.c4z"
 
 -- 18. Driver Hub: register, read-only diagnostics report, state
 HUB_ID = 900

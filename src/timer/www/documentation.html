@@ -7,7 +7,7 @@ table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #c
 code{background:#f3f3f3;padding:0 3px}
 </style></head><body>
 <h1>Exhaust Fan Timer</h1>
-<p>THEORY &middot; Steven Stogrin &middot; Version 2026.12.30.1</p>
+<p>THEORY &middot; Steven Stogrin &middot; Version 2026.12.30.2</p>
 
 <h2>Overview</h2>
 <p>Watches a group of <b>trigger lights</b>. As soon as any of them is on, the selected <b>exhaust devices</b> (typically a bathroom fan on a Control4 switch) turn on. When every trigger light is off, a <b>run-on timer</b> starts; when it expires the exhaust devices turn off. If a trigger light comes back on during the run-on, the timer is cancelled and the fan simply stays on.</p>
@@ -82,6 +82,7 @@ code{background:#f3f3f3;padding:0 3px}
 
 <h2>Version history</h2>
 <table><tr><th>Version</th><th>Date</th><th>Notes</th></tr>
+<tr><td>2026.12.30.2</td><td>2026-12-30</td><td>File renamed to exhaust_fan_timer.c4z.</td></tr>
 <tr><td>2026.12.30.1</td><td>2026-12-30</td><td>Date-based versions. Updates from GitHub (Updates properties and actions). Diagnostics Report for the Driver Hub. Driver Version property replaced by Current Version.</td></tr>
 <tr><td>4</td><td>2026-12-30</td><td>Debug Mode turns itself off after 10 minutes.</td></tr>
 <tr><td>3</td><td>2026-10-21</td><td>Fan Start Delay (default 60 s) replaces Turn-On Delay; removed "Run-On Only If Lights Were On At Least"; fan always runs on for the Run-On Time after lights go off.</td></tr>

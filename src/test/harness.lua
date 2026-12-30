@@ -53,7 +53,7 @@ function C4:GetProxyDevicesById(id) return DEV[id] and {} or nil end
 function C4:GetDeviceDisplayName(id) return DEV[id] and DEV[id].name end
 
 -- used by the hub_reporter / theory_updater add-ons
-STORE_NAME = "Exhaust Fan Timer.c4z"
+STORE_NAME = "exhaust_fan_timer.c4z"
 HUB_SENT, URL_GETS = {}, {}
 function C4:GetDeviceID() return 700 end
 function C4:GetDriverFileName() return STORE_NAME end
