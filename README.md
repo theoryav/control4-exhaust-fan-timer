@@ -37,6 +37,10 @@ entirely inside the Control4 system, with no cloud service or extra hardware.
 - Automatic updates from this repo (see Updates below)
 - Read-only Diagnostics Report for the Driver Hub agent, when it is installed
 
+## Graphics
+
+These drivers use Control4's built-in icons, so there are no custom icons to show yet. Once custom icons are added, run `python3 tools/icon_sheet.py` to build `docs/icons.png` and show it here.
+
 ## Tested equipment
 
 Nothing has been confirmed on real hardware yet. This table will list
