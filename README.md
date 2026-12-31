@@ -11,7 +11,7 @@ entirely inside the Control4 system, with no cloud service or extra hardware.
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2026.12.31.1 | Watches trigger lights and switches exhaust devices on and off |
+| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2026.12.31.2 | Watches trigger lights and switches exhaust devices on and off |
 
 ## Features
 
@@ -163,10 +163,13 @@ New release: bump `DRIVER_VERSION` in `src/timer/driver.lua`, `<version>` and `<
 `src/timer/driver.xml`, build, then
 `python3 tools/releases.py add --manifest releases.json --release <version> --status beta --url-base https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/<version> c4z/<version>/exhaust_fan_timer.c4z`.
 
+Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.html`) is made by `python3 tools/docgen.py` from `src/<driver>/doc.yaml`, driver.xml and driver.lua. Edit doc.yaml, not the HTML. Run `python3 tools/docgen.py --check` before every build: it fails if any property, action, command, event, variable or connection is not documented, or if the version history doesn't match the driver's version.
+
 ## Version history
 
 | Version | Date | Notes |
 |---|---|---|
+| 2026.12.31.2 | 2026-12-31 | Documentation tab rewritten in the shared layout, with every property, action, command, event and variable explained. No changes to how the driver works. |
 | 2026.12.31.1 | 2026-12-31 | Own Composer icons. No changes to how the driver works. |
 | 2026.12.30.2 | 2026-12-30 | File renamed to `exhaust_fan_timer.c4z` (display name unchanged). |
 | 2026.12.30.1 | 2026-12-30 | Withdrawn (published as `Exhaust Fan Timer.c4z`). Date-based versions, updates from GitHub, Driver Hub Diagnostics Report. Driver Version property replaced by Current Version. |

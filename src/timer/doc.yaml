@@ -1,0 +1,78 @@
+summary: |2
+
+  <p>Watches a group of <b>trigger lights</b>. As soon as any of them is on, the selected <b>exhaust devices</b> (typically a bathroom fan on a Control4 switch) turn on. When every trigger light is off, a <b>run-on timer</b> starts; when it expires the exhaust devices turn off. If a trigger light comes back on during the run-on, the timer is cancelled and the fan simply stays on.</p>
+  <p>Example: select the shower light as a trigger and the bathroom fan as the exhaust device with a 20 minute run-on. Shower light on &rarr; fan on. Shower light off &rarr; fan runs 20 more minutes, then turns off.</p>
+setup: |
+  <ol>
+  <li>Add the driver to the room (no connections or bindings are required).</li>
+  <li>In <b>Trigger Lights</b>, select the lights to watch (dimmers, switches or outlet lights).</li>
+  <li>In <b>Exhaust Devices</b>, select the fan switch(es) to control.</li>
+  <li>Set <b>Run-On Time</b>. Check <b>Device Diagnostics</b> to confirm every device shows ON/OFF correctly.</li>
+  </ol>
+sections:
+- heading: How it works
+  html: |
+    <ul>
+    <li>Any trigger light on (at or above the minimum level) &rarr; exhaust on (once it has been on for the Fan Start Delay, 60 s by default).</li>
+    <li>All trigger lights off &rarr; run-on countdown &rarr; exhaust off.</li>
+    <li>Trigger light on during the countdown &rarr; countdown cancelled, exhaust stays on.</li>
+    <li>Someone turns the fan off by hand during the countdown &rarr; countdown cancelled; the driver will not turn it back on until a trigger light turns on again.</li>
+    <li>Someone turns the fan off by hand while lights are on &rarr; left off (the driver does not fight the user).</li>
+    <li>Fan turned on by hand with no trigger lights on &rarr; left alone, unless <b>Manual Fan On Auto-Off</b> is Yes.</li>
+    <li>A running countdown survives a controller reboot and ends at the original time.</li>
+    </ul>
+properties:
+  Automation Enabled: Yes / No. When No, the driver never controls the exhaust automatically (commands still work).
+  Trigger Lights: Lights to watch. Any one on = exhaust on.
+  Minimum Level Counted As On (%): Dimmers below this level are treated as off (e.g. ignore a 5% night light). Switches are simply on/off.
+  Fan Start Delay (seconds): Default 60. A trigger light must stay on this long before the fan starts. If the lights go off sooner, the fan never starts. 0 = start immediately.
+  Exhaust Devices: Fan switch(es) to turn on and off (sent ON / OFF).
+  Run-On Time (minutes): Default 15. How long the exhaust keeps running after all trigger lights are off. 0 = off immediately.
+  Manual Fan On Auto-Off: Yes = if the fan is turned on by hand with no trigger lights on, turn it off after the time below.
+  Manual Fan On Auto-Off Time (minutes): Time used for the manual auto-off.
+  State: Idle, Waiting (fan start delay), Exhaust on (lights on), Run-on timer, Manual auto-off timer.
+  Time Remaining: Countdown (m:ss).
+  Lights Currently On: Which trigger lights are counted as on.
+  Device Diagnostics: Each selected device, the variables being watched, their values and the ON/OFF result.
+  Recent Activity: Last 12 actions with times.
+actions:
+  Refresh Devices: Reads the selected lights and exhaust devices again and updates the diagnostics.
+  'Test: Turn Exhaust On': Turns the exhaust devices on, to check the binding.
+  'Test: Turn Exhaust Off': Turns the exhaust devices off.
+commands:
+  Enable Automation: Lets the driver control the exhaust again (Automation Enabled = Yes).
+  Disable Automation: Stops automatic control (Automation Enabled = No). Commands still work.
+  Turn Exhaust On: Turns the exhaust on. With no trigger lights on, the run-on timer starts.
+  Start Run-On Timer: Starts the run-on countdown now.
+  Turn Exhaust Off Now: Turns the exhaust off and cancels any countdown.
+  Cancel Run-On Timer: Cancels the countdown. The fan stays on.
+  Set Run-On Time: Sets Run-On Time in minutes.
+events:
+  Exhaust Turned On: The driver turns the exhaust on.
+  Run-On Timer Started: All trigger lights are off and the run-on countdown starts.
+  Exhaust Turned Off: The driver turns the exhaust off.
+  Run-On Timer Cancelled: The countdown is cancelled (a light came back on, or the fan was turned off by hand).
+variables:
+  STATE: Idle, Waiting, Exhaust on, Run-on timer or Manual auto-off timer.
+  TIME_REMAINING: Seconds left on the countdown.
+  LIGHTS_ON: True while any trigger light counts as on.
+  EXHAUST_ON: True while the exhaust is on.
+  AUTOMATION_ENABLED: True while automation is enabled.
+troubleshooting: |
+  <ul>
+  <li><b>Fan doesn't react:</b> open Device Diagnostics. Every device should list a level and/or state variable and show ON/OFF. UNKNOWN means the variable wasn't found &ndash; press Refresh Devices, and send the diagnostics text if it persists.</li>
+  <li><b>Fan turns on when a dim light is on:</b> raise Minimum Level Counted As On.</li>
+  <li>The driver also re-reads all device states every 30 seconds as a safety net.</li>
+  </ul>
+technical: |
+  <p>Updates come from <a href="https://github.com/theoryav/control4-exhaust-fan-timer">github.com/theoryav/control4-exhaust-fan-timer</a>. If the Driver Hub agent is installed, the driver also offers a read-only Diagnostics Report to it.</p>
+  <p>Uses <code>C4:RegisterVariableListener</code> on each selected light proxy's LIGHT_LEVEL (1001) and LIGHT_STATE (1000) variables (discovered by name, falling back to those IDs). Exhaust devices are sent <code>ON</code> / <code>OFF</code>. Countdown end time is stored in PersistData.</p>
+history:
+- '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
+- '2026.12.31.1: Own Composer icons (exhaust fan with timer badge).'
+- '2026.12.30.2: File renamed to exhaust_fan_timer.c4z.'
+- '2026.12.30.1: Date-based versions. Updates from GitHub (Updates properties and actions). Diagnostics Report for the Driver Hub. Driver Version property replaced by Current Version.'
+- '4 (2026-12-30): Debug Mode turns itself off after 10 minutes.'
+- '3 (2026-10-21): Fan Start Delay (default 60 s) replaces Turn-On Delay; removed "Run-On Only If Lights Were On At Least"; fan always runs on for the Run-On Time after lights go off.'
+- '2 (2026-10-21): Renamed to Exhaust Fan Timer.'
+- '1 (2026-10-21): Initial release.'

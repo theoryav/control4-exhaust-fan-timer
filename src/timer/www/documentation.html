@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Exhaust Fan Timer</title>
-<style>
-body{font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.45;color:#222;max-width:900px;margin:16px}
-h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}
-table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{background:#eee}
-code{background:#f3f3f3;padding:0 3px}
-</style></head><body>
+<style>body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:880px;margin:16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin-top:24px;padding-bottom:2px;border-bottom:1px solid #ccc}
+h3{font-size:15px;margin:16px 0 6px}p.meta{color:#666;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}tr.grp td{background:#f7f7f7;font-weight:bold}td.n{white-space:nowrap}
+code{font-family:Consolas,monospace;font-size:14px}ul{padding-left:20px}nav{font-size:14px;color:#555;margin:8px 0 4px}
+nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3px solid #999;padding:6px 10px}</style>
+</head><body>
+<!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Exhaust Fan Timer</h1>
-<p>THEORY &middot; Steven Stogrin &middot; Version 2026.12.31.1</p>
-
-<h2>Overview</h2>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.2</p>
 <p>Watches a group of <b>trigger lights</b>. As soon as any of them is on, the selected <b>exhaust devices</b> (typically a bathroom fan on a Control4 switch) turn on. When every trigger light is off, a <b>run-on timer</b> starts; when it expires the exhaust devices turn off. If a trigger light comes back on during the run-on, the timer is cancelled and the fan simply stays on.</p>
 <p>Example: select the shower light as a trigger and the bathroom fan as the exhaust device with a 20 minute run-on. Shower light on &rarr; fan on. Shower light off &rarr; fan runs 20 more minutes, then turns off.</p>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">How it works</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
 
-<h2>Setup</h2>
+<h2 id="setup">Setup</h2>
 <ol>
 <li>Add the driver to the room (no connections or bindings are required).</li>
 <li>In <b>Trigger Lights</b>, select the lights to watch (dimmers, switches or outlet lights).</li>
@@ -21,7 +23,7 @@ code{background:#f3f3f3;padding:0 3px}
 <li>Set <b>Run-On Time</b>. Check <b>Device Diagnostics</b> to confirm every device shows ON/OFF correctly.</li>
 </ol>
 
-<h2>Behaviour</h2>
+<h2 id="s1">How it works</h2>
 <ul>
 <li>Any trigger light on (at or above the minimum level) &rarr; exhaust on (once it has been on for the Fan Start Delay, 60 s by default).</li>
 <li>All trigger lights off &rarr; run-on countdown &rarr; exhaust off.</li>
@@ -32,61 +34,100 @@ code{background:#f3f3f3;padding:0 3px}
 <li>A running countdown survives a controller reboot and ends at the original time.</li>
 </ul>
 
-<h2>Properties</h2>
-<table>
-<tr><th>Property</th><th>Description</th></tr>
-<tr><td colspan="2"><b>General</b></td></tr>
-<tr><td>Automation Enabled</td><td>Yes / No. When No, the driver never controls the exhaust automatically (commands still work).</td></tr>
-<tr><td colspan="2"><b>Trigger Lights</b></td></tr>
-<tr><td>Trigger Lights</td><td>Lights to watch. Any one on = exhaust on.</td></tr>
-<tr><td>Minimum Level Counted As On (%)</td><td>Dimmers below this level are treated as off (e.g. ignore a 5% night light). Switches are simply on/off.</td></tr>
-<tr><td>Fan Start Delay (seconds)</td><td>Default 60. A trigger light must stay on this long before the fan starts. If the lights go off sooner, the fan never starts. 0 = start immediately.</td></tr>
-<tr><td colspan="2"><b>Exhaust Devices</b></td></tr>
-<tr><td>Exhaust Devices</td><td>Fan switch(es) to turn on and off (sent ON / OFF).</td></tr>
-<tr><td>Run-On Time (minutes)</td><td>Default 15. How long the exhaust keeps running after all trigger lights are off. 0 = off immediately.</td></tr>
-<tr><td>Manual Fan On Auto-Off</td><td>Yes = if the fan is turned on by hand with no trigger lights on, turn it off after the time below.</td></tr>
-<tr><td>Manual Fan On Auto-Off Time (minutes)</td><td>Time used for the manual auto-off.</td></tr>
-<tr><td colspan="2"><b>Status</b></td></tr>
-<tr><td>State</td><td>Idle, Waiting (fan start delay), Exhaust on (lights on), Run-on timer, Manual auto-off timer.</td></tr>
-<tr><td>Time Remaining</td><td>Countdown (m:ss).</td></tr>
-<tr><td>Lights Currently On</td><td>Which trigger lights are counted as on.</td></tr>
-<tr><td colspan="2"><b>Diagnostics</b></td></tr>
-<tr><td>Device Diagnostics</td><td>Each selected device, the variables being watched, their values and the ON/OFF result.</td></tr>
-<tr><td>Recent Activity</td><td>Last 12 actions with times.</td></tr>
-<tr><td>Debug Mode</td><td>Default Off. On = print to the Lua output window. Turns itself back Off after 10 minutes.</td></tr>
-<tr><td colspan="2"><b>Updates</b></td></tr>
-<tr><td>Current Version</td><td>Read-only. The installed version (date based: year.month.day.build).</td></tr>
-<tr><td>Server Version</td><td>Read-only. Newest <i>stable</i> version on GitHub.</td></tr>
-<tr><td>Available Versions</td><td>Every newer version (any status: beta, release candidate, stable). Pick one and press <b>Install Selected Version</b> on the Actions tab.</td></tr>
-<tr><td>Automatic Updates</td><td>Default Off. On = install stable releases between 2 and 5 AM once they have been stable for <b>Stable Days</b>; releases marked critical install right away.</td></tr>
-<tr><td>Stable Days</td><td>Default 7.</td></tr>
-<tr><td>Update Status</td><td>Read-only. Result of the last check or install.</td></tr>
+<h2 id="properties">Properties</h2>
+<table><tr><th>Property</th><th>Values</th><th>Default</th><th>What it does</th></tr>
+<tr class="grp"><td colspan="4">General</td></tr>
+<tr><td class="n"><b>Automation Enabled</b></td><td>Yes / No</td><td>Yes</td><td>Yes / No. When No, the driver never controls the exhaust automatically (commands still work).</td></tr>
+<tr class="grp"><td colspan="4">Trigger Lights (any on = exhaust on)</td></tr>
+<tr><td class="n"><b>Trigger Lights</b></td><td>Device</td><td></td><td>Lights to watch. Any one on = exhaust on.</td></tr>
+<tr><td class="n"><b>Minimum Level Counted As On (%)</b></td><td>1 to 100</td><td>1</td><td>Dimmers below this level are treated as off (e.g. ignore a 5% night light). Switches are simply on/off.</td></tr>
+<tr><td class="n"><b>Fan Start Delay (seconds)</b></td><td>0 to 600</td><td>60</td><td>Default 60. A trigger light must stay on this long before the fan starts. If the lights go off sooner, the fan never starts. 0 = start immediately.</td></tr>
+<tr class="grp"><td colspan="4">Exhaust Devices (fans)</td></tr>
+<tr><td class="n"><b>Exhaust Devices</b></td><td>Device</td><td></td><td>Fan switch(es) to turn on and off (sent ON / OFF).</td></tr>
+<tr><td class="n"><b>Run-On Time (minutes)</b></td><td>0 to 240</td><td>15</td><td>Default 15. How long the exhaust keeps running after all trigger lights are off. 0 = off immediately.</td></tr>
+<tr><td class="n"><b>Manual Fan On Auto-Off</b></td><td>No / Yes</td><td>No</td><td>Yes = if the fan is turned on by hand with no trigger lights on, turn it off after the time below.</td></tr>
+<tr><td class="n"><b>Manual Fan On Auto-Off Time (minutes)</b></td><td>1 to 240</td><td>30</td><td>Time used for the manual auto-off.</td></tr>
+<tr class="grp"><td colspan="4">Status</td></tr>
+<tr><td class="n"><b>State</b></td><td>Read-only</td><td></td><td>Idle, Waiting (fan start delay), Exhaust on (lights on), Run-on timer, Manual auto-off timer.</td></tr>
+<tr><td class="n"><b>Time Remaining</b></td><td>Read-only</td><td></td><td>Countdown (m:ss).</td></tr>
+<tr><td class="n"><b>Lights Currently On</b></td><td>Read-only</td><td></td><td>Which trigger lights are counted as on.</td></tr>
+<tr class="grp"><td colspan="4">Diagnostics</td></tr>
+<tr><td class="n"><b>Device Diagnostics</b></td><td>Read-only</td><td></td><td>Each selected device, the variables being watched, their values and the ON/OFF result.</td></tr>
+<tr><td class="n"><b>Recent Activity</b></td><td>Read-only</td><td></td><td>Last 12 actions with times.</td></tr>
+<tr><td class="n"><b>Debug Mode</b></td><td>Off / On</td><td>Off</td><td>On writes detailed lines to the Lua output window. Turns itself Off after 10 minutes.</td></tr>
+<tr class="grp"><td colspan="4">Updates</td></tr>
+<tr><td class="n"><b>Current Version</b></td><td>Read-only</td><td></td><td>Version installed now.</td></tr>
+<tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
+<tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
+<tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
 </table>
 
-<h2>Programming</h2>
-<p><b>Events:</b> Exhaust Turned On, Run-On Timer Started, Exhaust Turned Off, Run-On Timer Cancelled.</p>
-<p><b>Commands:</b> Enable Automation, Disable Automation, Turn Exhaust On (with no lights on, the run-on timer starts), Start Run-On Timer, Turn Exhaust Off Now, Cancel Run-On Timer (fan stays on), Set Run-On Time (minutes).</p>
-<p><b>Variables:</b> STATE (string), TIME_REMAINING (seconds), LIGHTS_ON (bool), EXHAUST_ON (bool), AUTOMATION_ENABLED (bool).</p>
-<p><b>Actions tab:</b> Refresh Devices, Test: Turn Exhaust On, Test: Turn Exhaust Off, Check for Updates, Install Selected Version, Update to Latest Stable.</p>
+<h2 id="actions">Actions</h2>
+<p>Buttons on the driver's Actions tab in Composer.</p>
+<table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td class="n"><b>Refresh Devices</b></td><td>Reads the selected lights and exhaust devices again and updates the diagnostics.</td></tr>
+<tr><td class="n"><b>Test: Turn Exhaust On</b></td><td>Turns the exhaust devices on, to check the binding.</td></tr>
+<tr><td class="n"><b>Test: Turn Exhaust Off</b></td><td>Turns the exhaust devices off.</td></tr>
+<tr><td class="n"><b>Check for Updates</b></td><td>Checks GitHub now and fills <b>Server Version</b> and <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Install Selected Version</b></td><td>Installs the version picked in <b>Available Versions</b>.</td></tr>
+<tr><td class="n"><b>Update to Latest Stable</b></td><td>Installs the newest stable version.</td></tr>
+</table>
 
-<h2>Troubleshooting</h2>
+<h2 id="programming">Programming</h2>
+<h3>Commands</h3>
+<table><tr><th>Command</th><th>Parameters</th><th>What it does</th></tr>
+<tr><td class="n"><b>Enable Automation</b></td><td>&mdash;</td><td>Lets the driver control the exhaust again (Automation Enabled = Yes).</td></tr>
+<tr><td class="n"><b>Disable Automation</b></td><td>&mdash;</td><td>Stops automatic control (Automation Enabled = No). Commands still work.</td></tr>
+<tr><td class="n"><b>Turn Exhaust On</b></td><td>&mdash;</td><td>Turns the exhaust on. With no trigger lights on, the run-on timer starts.</td></tr>
+<tr><td class="n"><b>Start Run-On Timer</b></td><td>&mdash;</td><td>Starts the run-on countdown now.</td></tr>
+<tr><td class="n"><b>Turn Exhaust Off Now</b></td><td>&mdash;</td><td>Turns the exhaust off and cancels any countdown.</td></tr>
+<tr><td class="n"><b>Cancel Run-On Timer</b></td><td>&mdash;</td><td>Cancels the countdown. The fan stays on.</td></tr>
+<tr><td class="n"><b>Set Run-On Time</b></td><td><b>Minutes</b>: 0 to 240</td><td>Sets Run-On Time in minutes.</td></tr>
+</table>
+<h3>Events</h3>
+<table><tr><th>Event</th><th>When it fires</th></tr>
+<tr><td class="n"><b>Exhaust Turned On</b></td><td>The driver turns the exhaust on.</td></tr>
+<tr><td class="n"><b>Run-On Timer Started</b></td><td>All trigger lights are off and the run-on countdown starts.</td></tr>
+<tr><td class="n"><b>Exhaust Turned Off</b></td><td>The driver turns the exhaust off.</td></tr>
+<tr><td class="n"><b>Run-On Timer Cancelled</b></td><td>The countdown is cancelled (a light came back on, or the fan was turned off by hand).</td></tr>
+</table>
+<h3>Variables</h3>
+<table><tr><th>Variable</th><th>What it holds</th></tr>
+<tr><td class="n"><b>STATE</b></td><td>Idle, Waiting, Exhaust on, Run-on timer or Manual auto-off timer.</td></tr>
+<tr><td class="n"><b>TIME_REMAINING</b></td><td>Seconds left on the countdown.</td></tr>
+<tr><td class="n"><b>LIGHTS_ON</b></td><td>True while any trigger light counts as on.</td></tr>
+<tr><td class="n"><b>EXHAUST_ON</b></td><td>True while the exhaust is on.</td></tr>
+<tr><td class="n"><b>AUTOMATION_ENABLED</b></td><td>True while automation is enabled.</td></tr>
+</table>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li><b>Fan doesn't react:</b> open Device Diagnostics. Every device should list a level and/or state variable and show ON/OFF. UNKNOWN means the variable wasn't found &ndash; press Refresh Devices, and send the diagnostics text if it persists.</li>
 <li><b>Fan turns on when a dim light is on:</b> raise Minimum Level Counted As On.</li>
 <li>The driver also re-reads all device states every 30 seconds as a safety net.</li>
 </ul>
 
-<h2>Technical reference</h2>
+<h2 id="updates">Updates</h2>
+<p>The driver checks <a href="https://github.com/theoryav/control4-exhaust-fan-timer">github.com/theoryav/control4-exhaust-fan-timer</a> for new releases. Versions are dates, YYYY.MM.DD.N (N counts the builds made that day). Run <b>Check for Updates</b> to see what is there: <b>Server Version</b> shows the newest stable release and <b>Available Versions</b> lists every newer one, beta included. Pick one and run <b>Install Selected Version</b>, or run <b>Update to Latest Stable</b>. <b>Automatic Updates</b> (Off by default) installs stable releases once they have been stable for <b>Stable Days</b> days, between 2 and 5 AM. A release marked critical installs in the next 2 to 5 AM window. Every download is checked against its SHA-256 before it is installed.</p>
+
+<h2 id="hub">Driver Hub</h2>
+<p>When the Driver Hub agent is installed, this driver sends it its log, state and read-only reports, so an assistant can read them while the hub's server is on. Nothing is sent while the hub's server is off. Passwords, tokens and signed addresses are never sent, and device ids are shortened. Reports it offers the hub: Diagnostics Report.</p>
+
+<h2 id="technical">Technical reference</h2>
 <p>Updates come from <a href="https://github.com/theoryav/control4-exhaust-fan-timer">github.com/theoryav/control4-exhaust-fan-timer</a>. If the Driver Hub agent is installed, the driver also offers a read-only Diagnostics Report to it.</p>
 <p>Uses <code>C4:RegisterVariableListener</code> on each selected light proxy's LIGHT_LEVEL (1001) and LIGHT_STATE (1000) variables (discovered by name, falling back to those IDs). Exhaust devices are sent <code>ON</code> / <code>OFF</code>. Countdown end time is stored in PersistData.</p>
 
-<h2>Version history</h2>
-<table><tr><th>Version</th><th>Date</th><th>Notes</th></tr>
-<tr><td>2026.12.31.1</td><td>2026-12-31</td><td>Own Composer icons (exhaust fan with timer badge).</td></tr>
-<tr><td>2026.12.30.2</td><td>2026-12-30</td><td>File renamed to exhaust_fan_timer.c4z.</td></tr>
-<tr><td>2026.12.30.1</td><td>2026-12-30</td><td>Date-based versions. Updates from GitHub (Updates properties and actions). Diagnostics Report for the Driver Hub. Driver Version property replaced by Current Version.</td></tr>
-<tr><td>4</td><td>2026-12-30</td><td>Debug Mode turns itself off after 10 minutes.</td></tr>
-<tr><td>3</td><td>2026-10-21</td><td>Fan Start Delay (default 60 s) replaces Turn-On Delay; removed "Run-On Only If Lights Were On At Least"; fan always runs on for the Run-On Time after lights go off.</td></tr>
-<tr><td>2</td><td>2026-10-21</td><td>Renamed to Exhaust Fan Timer.</td></tr>
-<tr><td>1</td><td>2026-10-21</td><td>Initial release.</td></tr></table>
+<h2 id="history">Version history</h2>
+<table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
+<tr><td class="n">2026.12.31.1</td><td>Own Composer icons (exhaust fan with timer badge).</td></tr>
+<tr><td class="n">2026.12.30.2</td><td>File renamed to exhaust_fan_timer.c4z.</td></tr>
+<tr><td class="n">2026.12.30.1</td><td>Date-based versions. Updates from GitHub (Updates properties and actions). Diagnostics Report for the Driver Hub. Driver Version property replaced by Current Version.</td></tr>
+<tr><td class="n">4 (2026-12-30)</td><td>Debug Mode turns itself off after 10 minutes.</td></tr>
+<tr><td class="n">3 (2026-10-21)</td><td>Fan Start Delay (default 60 s) replaces Turn-On Delay; removed "Run-On Only If Lights Were On At Least"; fan always runs on for the Run-On Time after lights go off.</td></tr>
+<tr><td class="n">2 (2026-10-21)</td><td>Renamed to Exhaust Fan Timer.</td></tr>
+<tr><td class="n">1 (2026-10-21)</td><td>Initial release.</td></tr>
+</table>
 </body></html>
