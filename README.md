@@ -11,7 +11,7 @@ entirely inside the Control4 system, with no cloud service or extra hardware.
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2026.12.30.2 | Watches trigger lights and switches exhaust devices on and off |
+| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2026.12.31.1 | Watches trigger lights and switches exhaust devices on and off |
 
 ## Features
 
@@ -39,7 +39,13 @@ entirely inside the Control4 system, with no cloud service or extra hardware.
 
 ## Graphics
 
-These drivers use Control4's built-in icons, so there are no custom icons to show yet. Once custom icons are added, run `python3 tools/icon_sheet.py` to build `docs/icons.png` and show it here.
+### Icons
+
+![Composer icons used by this driver](docs/icons.png)
+
+The driver has its own Composer icons (an exhaust fan with a timer badge, 16 and 32 px). It has no Navigator tile or page, so there are no tile icons or page previews.
+
+Built from the published `.c4z` files with `python3 tools/icon_sheet.py`. Run it again after changing any icon.
 
 ## Tested equipment
 
@@ -115,8 +121,8 @@ the one you pick with **Install Selected Version**. **Automatic Updates** (off b
 stable releases between 2 and 5 AM once they have been stable for **Stable Days**; releases marked
 critical install right away. Release notes and statuses are in [`releases.json`](releases.json).
 
-Versions are dates: `2026.12.30.2` is the second build of 30 December 2026 (driver.xml
-`<version>` 2026123002).
+Versions are dates: `2026.12.31.1` is the first build of 31 December 2026 (driver.xml
+`<version>` 2026123101).
 
 ## Driver Hub
 
@@ -161,6 +167,7 @@ New release: bump `DRIVER_VERSION` in `src/timer/driver.lua`, `<version>` and `<
 
 | Version | Date | Notes |
 |---|---|---|
+| 2026.12.31.1 | 2026-12-31 | Own Composer icons. No changes to how the driver works. |
 | 2026.12.30.2 | 2026-12-30 | File renamed to `exhaust_fan_timer.c4z` (display name unchanged). |
 | 2026.12.30.1 | 2026-12-30 | Withdrawn (published as `Exhaust Fan Timer.c4z`). Date-based versions, updates from GitHub, Driver Hub Diagnostics Report. Driver Version property replaced by Current Version. |
 | 4 | 2026-12-30 | Debug Mode turns itself off after 10 minutes. |

@@ -2,6 +2,21 @@
   "family": "exhaust-fan-timer",
   "releases": [
     {
+      "version": "2026.12.31.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Own Composer icons (exhaust fan with a timer badge, 16 and 32 px). No changes to how the driver works.",
+      "files": {
+        "exhaust_fan_timer.c4z": {
+          "version": "2026.12.31.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/2026.12.31.1/exhaust_fan_timer.c4z",
+          "sha256": "f89ba8910bc1deb79bfa286529ae5dd772444695f5f4355193e359c20c5efb5c"
+        }
+      }
+    },
+    {
       "version": "2026.12.30.2",
       "status": "beta",
       "critical": false,

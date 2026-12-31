@@ -7,7 +7,7 @@
 	starts; when it expires the exhaust device(s) turn off.
 ]]
 
-DRIVER_VERSION = "2026.12.30.2"
+DRIVER_VERSION = "2026.12.31.1"
 UPDATE_REPO = "theoryav/control4-exhaust-fan-timer"
 DRIVER_FILE = "exhaust_fan_timer.c4z"   -- published file name
 require("hub_reporter")
