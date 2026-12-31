@@ -1,73 +1,121 @@
 summary: |2
 
-  <p>Watches a group of <b>trigger lights</b>. As soon as any of them is on, the selected <b>exhaust devices</b> (typically a bathroom fan on a Control4 switch) turn on. When every trigger light is off, a <b>run-on timer</b> starts; when it expires the exhaust devices turn off. If a trigger light comes back on during the run-on, the timer is cancelled and the fan simply stays on.</p>
-  <p>Example: select the shower light as a trigger and the bathroom fan as the exhaust device with a 20 minute run-on. Shower light on &rarr; fan on. Shower light off &rarr; fan runs 20 more minutes, then turns off.</p>
+  <p>Runs bathroom exhaust fans from the lights in the room. <b>Shower lights</b> start the fan straight away; <b>clean air lights</b> (vanity, ceiling) start it only after they have been on for a while. When the lights go off the fan runs on for a set time, then turns off.</p>
+  <p>Run times can be different in a <b>warm</b> and a <b>cold season</b>. The season comes from an outdoor temperature sensor, from the calendar, or is fixed. An optional humidity sensor can end a shower run once the room is back down to a target humidity, always with a maximum time as a backstop. Any device in the project with a humidity or temperature variable can be the sensor.</p>
 setup: |
   <ol>
   <li>Add the driver to the room (no connections or bindings are required).</li>
-  <li>In <b>Trigger Lights</b>, select the lights to watch (dimmers, switches or outlet lights).</li>
-  <li>In <b>Exhaust Devices</b>, select the fan switch(es) to control.</li>
-  <li>Set <b>Run-On Time</b>. Check <b>Device Diagnostics</b> to confirm every device shows ON/OFF correctly.</li>
+  <li>Pick a <b>Preset</b> (see <i>Choosing a preset</i> below). It fills in the run times; you can change any of them afterwards.</li>
+  <li>In <b>Shower Lights</b>, select the shower or tub light(s). In <b>Clean Air Lights</b>, select the other lights in the room (optional).</li>
+  <li>In <b>Exhaust Devices</b>, select the fan switch(es).</li>
+  <li>Optional: pick a <b>Humidity Sensor</b> and an <b>Outdoor Temperature Sensor</b>, and set <b>Temperature Scale</b> to the scale the sensor reports in.</li>
+  <li>Check <b>Device Diagnostics</b>: every light and fan should show ON or OFF, and each sensor a reading.</li>
   </ol>
 sections:
+- heading: Choosing a preset
+  html: |
+    <p>Homes differ in how much humidity they want to keep, so the driver comes with three starting points. A preset only fills in the settings; changing any of them afterwards switches <b>Preset</b> to <b>Custom</b>.</p>
+    <table>
+    <tr><th>Preset</th><th>Suits</th><th>What it does</th></tr>
+    <tr><td>Standard - clear humidity all year</td><td>Most homes: homes with a humidifier, homes in humid or mild climates, or anywhere bathroom moisture is the bigger worry.</td><td>The same run times all year. Shower: fan on at once, 20 minutes after the light goes off. Clean air: fan on after 5 minutes, 10 minutes after the lights go off.</td></tr>
+    <tr><td>Dry winter - keep humidity when cold</td><td>Homes with no humidifier where winter air gets very dry (for example homes heated by heat pumps or forced air), and homes that want to keep heated air in during cold weather.</td><td>Warm season as Standard. Cold season: the shower run ends 1 minute after the light goes off, or, with a humidity sensor, once the room is down to 60% (15 minutes at most). Clean air starts after 10 minutes and runs 3 minutes after the lights go off. Sending less warm, moist air outside saves heating energy and keeps some of the shower's humidity in the home.</td></tr>
+    <tr><td>Simple timer</td><td>Anyone who wants one fixed behaviour and no seasons.</td><td>Always warm season. Shower lights start the fan after 60 seconds and it runs 15 minutes after they go off; clean air starts after 5 minutes and also runs 15 minutes.</td></tr>
+    </table>
+    <p class="note">If your home has a humidifier or you never want humidity left behind, use Standard. The cold season settings are only for homes that would rather keep some moisture in winter.</p>
 - heading: How it works
   html: |
     <ul>
-    <li>Any trigger light on (at or above the minimum level) &rarr; exhaust on (once it has been on for the Fan Start Delay, 60 s by default).</li>
-    <li>All trigger lights off &rarr; run-on countdown &rarr; exhaust off.</li>
-    <li>Trigger light on during the countdown &rarr; countdown cancelled, exhaust stays on.</li>
-    <li>Someone turns the fan off by hand during the countdown &rarr; countdown cancelled; the driver will not turn it back on until a trigger light turns on again.</li>
-    <li>Someone turns the fan off by hand while lights are on &rarr; left off (the driver does not fight the user).</li>
-    <li>Fan turned on by hand with no trigger lights on &rarr; left alone, unless <b>Manual Fan On Auto-Off</b> is Yes.</li>
-    <li>A running countdown survives a controller reboot and ends at the original time.</li>
+    <li><b>Shower lights:</b> the fan starts when one goes on (after <b>Shower Start Delay</b>, 0 by default). When they are all off, the fan runs for the season's <b>Shower Run-On</b>.</li>
+    <li><b>Clean air lights:</b> the fan starts once one has been on for the season's <b>Clean Air Start Delay</b>. A quick visit never starts the fan. When they are all off, the fan runs for the season's <b>Clean Air Run-On</b>.</li>
+    <li>Both groups can be on at once: the fan stays on while either wants it, and stops when every run-on has finished (the longest one wins).</li>
+    <li><b>Humidity target</b> (optional, per season): after the shower run-on, the fan keeps going until the humidity is at or below the target, or until the <b>Shower Maximum Run-On</b> (counted from the light going off). If the sensor has no reading or goes stale, the run-on time alone is used.</li>
+    <li><b>Season:</b> with <b>Season Mode</b> on Auto, the season turns cold when the outdoor temperature is below <b>Cold Below</b> and warm when it is above <b>Warm Above</b>; in between it stays as it was, so it doesn't flip back and forth. With no outdoor reading it goes by <b>Cold Season Starts</b> / <b>Ends</b>. A run that has already started keeps the run-on time it started with.</li>
+    <li>A light coming back on cancels its group's countdown; the fan simply stays on.</li>
+    <li>Fan turned off by hand while the driver had it on &rarr; any countdown is cancelled and the driver leaves the fan off until a trigger light comes on again.</li>
+    <li>Fan turned on by hand with no lights asking for it &rarr; left alone, unless <b>Manual Fan On Auto-Off</b> is Yes.</li>
+    <li>Countdowns survive a controller restart and end at their original time.</li>
     </ul>
+- heading: Sensors
+  html: |
+    <p>Both sensors are optional. Pick the device in <b>Humidity Sensor</b> / <b>Outdoor Temperature Sensor</b>; for a device the selector doesn't list, type its device ID in the <b>Device ID</b> field instead. The driver lists that device's variables in the <b>Variable</b> property and picks one by name (HUMIDITY; OUTDOOR_TEMP_C or OUTDOOR_TEMP_F to match <b>Temperature Scale</b>, then OUTDOOR_TEMP). Pick another variable there if needed.</p>
+    <p>A reading counts as unavailable when the variable is empty or not a number, when a humidity value is outside 0-100, or when it hasn't changed for <b>Sensor Timeout</b> hours. Unavailable sensors never keep the fan on: humidity falls back to the run-on time, and the season falls back to the months.</p>
+    <p>Midea Thermostat drivers from 2026.12.31.3 provide HUMIDITY (on heads with a humidity sensor), OUTDOOR_TEMP_C and OUTDOOR_TEMP_F, and blank them when the unit is offline or the reading is old. A head in a nearby room can be used, but it only partly reflects the bathroom, so keep the maximum run-on as a backstop.</p>
 properties:
   Automation Enabled: Yes / No. When No, the driver never controls the exhaust automatically (commands still work).
-  Trigger Lights: Lights to watch. Any one on = exhaust on.
+  Preset: Fills in the run-time settings for a kind of home (see <i>Choosing a preset</i>). Changing a filled-in setting by hand switches this to Custom.
   Minimum Level Counted As On (%): Dimmers below this level are treated as off (e.g. ignore a 5% night light). Switches are simply on/off.
-  Fan Start Delay (seconds): Default 60. A trigger light must stay on this long before the fan starts. If the lights go off sooner, the fan never starts. 0 = start immediately.
+  Shower Lights: Lights that start the fan straight away (shower, tub).
+  Shower Start Delay (seconds): Default 0. How long a shower light must be on before the fan starts.
+  Clean Air Lights: Other lights in the room. The fan starts once one has been on for the Clean Air Start Delay.
   Exhaust Devices: Fan switch(es) to turn on and off (sent ON / OFF).
-  Run-On Time (minutes): Default 15. How long the exhaust keeps running after all trigger lights are off. 0 = off immediately.
-  Manual Fan On Auto-Off: Yes = if the fan is turned on by hand with no trigger lights on, turn it off after the time below.
+  Manual Fan On Auto-Off: Yes = a fan turned on by hand with no lights asking for it turns off after the time below.
   Manual Fan On Auto-Off Time (minutes): Time used for the manual auto-off.
-  State: Idle, Waiting (fan start delay), Exhaust on (lights on), Run-on timer, Manual auto-off timer.
-  Time Remaining: Countdown (m:ss).
+  Season Mode: Auto (outdoor temperature, falling back to the months), By month, Always warm, or Always cold.
+  Temperature Scale: Scale of the outdoor temperature sensor and of the two limits below.
+  Cold Below (outdoor): Default 10 (Celsius). Below this the season turns cold.
+  Warm Above (outdoor): Default 15 (Celsius). Above this the season turns warm. In between, the season doesn't change.
+  Cold Season Starts: First month of the cold season, used for By month and when there is no outdoor reading.
+  Cold Season Ends: Last month of the cold season.
+  Season: Read-only. The current season and why.
+  '{season}: Shower Run-On (minutes)': Minutes the fan runs after the last shower light goes off. 0 = off at once.
+  '{season}: Shower Humidity Target (%)': 0 = not used. With a humidity sensor, the fan keeps running after the run-on until the humidity is at or below this.
+  '{season}: Shower Maximum Run-On (minutes)': Longest a shower run may last after the light goes off while waiting for the humidity target.
+  '{season}: Clean Air Start Delay (minutes)': How long a clean air light must be on before the fan starts.
+  '{season}: Clean Air Run-On (minutes)': Minutes the fan runs after the last clean air light goes off.
+  Humidity Sensor: Optional. A device with a humidity variable (e.g. a Midea Thermostat).
+  Humidity Device ID: Optional. Device ID of any other device to read humidity from; used instead of Humidity Sensor.
+  Humidity Variable: Which of the device's variables holds the humidity. (automatic) picks one by name.
+  Outdoor Temperature Sensor: Optional. A device with an outdoor temperature variable.
+  Outdoor Temperature Device ID: Optional. Device ID of any other device to read the outdoor temperature from.
+  Outdoor Temperature Variable: Which of the device's variables holds the outdoor temperature. (automatic) picks one by name.
+  Sensor Timeout (hours): Default 12. A reading that hasn't changed for this long counts as unavailable. 0 = never.
+  State: Idle, Waiting (start delay), Exhaust on (lights on), Run-on timer, Run-on until humidity drops, Manual auto-off timer, or Fan turned off by hand.
+  Time Remaining: Countdown (m:ss) to the fan starting or stopping.
   Lights Currently On: Which trigger lights are counted as on.
-  Device Diagnostics: Each selected device, the variables being watched, their values and the ON/OFF result.
+  Humidity: Read-only. The humidity reading, or why it is unavailable.
+  Outdoor Temperature: Read-only. The outdoor temperature reading, or why it is unavailable.
+  Device Diagnostics: Each selected light, fan and sensor, the variables being watched, their values and the result.
   Recent Activity: Last 12 actions with times.
 actions:
-  Refresh Devices: Reads the selected lights and exhaust devices again and updates the diagnostics.
-  'Test: Turn Exhaust On': Turns the exhaust devices on, to check the binding.
-  'Test: Turn Exhaust Off': Turns the exhaust devices off.
+  Refresh Devices: Reads the selected lights, fans and sensors again (and their variable lists) and updates the diagnostics.
+  'Test: Turn Exhaust On': Sends ON to the exhaust devices, to check the binding. The driver then treats the fan as turned on by hand.
+  'Test: Turn Exhaust Off': Sends OFF to the exhaust devices. The driver then treats the fan as turned off by hand.
 commands:
   Enable Automation: Lets the driver control the exhaust again (Automation Enabled = Yes).
   Disable Automation: Stops automatic control (Automation Enabled = No). Commands still work.
-  Turn Exhaust On: Turns the exhaust on. With no trigger lights on, the run-on timer starts.
-  Start Run-On Timer: Starts the run-on countdown now.
-  Turn Exhaust Off Now: Turns the exhaust off and cancels any countdown.
-  Cancel Run-On Timer: Cancels the countdown. The fan stays on.
-  Set Run-On Time: Sets Run-On Time in minutes.
+  Turn Exhaust On: Turns the exhaust on and starts a run-on of the current season's shower run-on (at least 1 minute).
+  Start Run-On Timer: Same as Turn Exhaust On.
+  Turn Exhaust Off Now: Turns the exhaust off and cancels every countdown. If a trigger light is on, the fan stays off until a light comes on again.
+  Cancel Run-On Timer: Cancels the countdown. The fan stays on (treated as turned on by hand).
+  Set Run-On Time: Sets the current season's Shower Run-On in minutes.
+  Set Season Mode: Sets Season Mode (Auto, By month, Always warm, Always cold).
 events:
   Exhaust Turned On: The driver turns the exhaust on.
-  Run-On Timer Started: All trigger lights are off and the run-on countdown starts.
+  Run-On Timer Started: Lights go off (or a command) and a run-on countdown starts.
   Exhaust Turned Off: The driver turns the exhaust off.
-  Run-On Timer Cancelled: The countdown is cancelled (a light came back on, or the fan was turned off by hand).
+  Run-On Timer Cancelled: A countdown is cancelled (a light came back on, the fan was turned off by hand, or a command).
+  Season Changed: The season changes between warm and cold.
 variables:
-  STATE: Idle, Waiting, Exhaust on, Run-on timer or Manual auto-off timer.
+  STATE: The State text.
   TIME_REMAINING: Seconds left on the countdown.
   LIGHTS_ON: True while any trigger light counts as on.
   EXHAUST_ON: True while the exhaust is on.
   AUTOMATION_ENABLED: True while automation is enabled.
+  SEASON: Warm or Cold.
+  HUMIDITY: The humidity reading in %, empty when unavailable.
 troubleshooting: |
   <ul>
   <li><b>Fan doesn't react:</b> open Device Diagnostics. Every device should list a level and/or state variable and show ON/OFF. UNKNOWN means the variable wasn't found &ndash; press Refresh Devices, and send the diagnostics text if it persists.</li>
   <li><b>Fan turns on when a dim light is on:</b> raise Minimum Level Counted As On.</li>
-  <li>The driver also re-reads all device states every 30 seconds as a safety net.</li>
+  <li><b>Season looks wrong:</b> check the Season and Outdoor Temperature properties. If the sensor reports in Fahrenheit, set Temperature Scale to Fahrenheit and the limits to Fahrenheit values.</li>
+  <li><b>Humidity run never ends early:</b> check the Humidity property. A sensor in another room may never see the bathroom humidity drop; the maximum run-on still ends the run.</li>
+  <li>The driver also re-reads all device and sensor states every 30 seconds as a safety net.</li>
   </ul>
 technical: |
   <p>Updates come from <a href="https://github.com/theoryav/control4-exhaust-fan-timer">github.com/theoryav/control4-exhaust-fan-timer</a>. If the Driver Hub agent is installed, the driver also offers a read-only Diagnostics Report to it.</p>
-  <p>Uses <code>C4:RegisterVariableListener</code> on each selected light proxy's LIGHT_LEVEL (1001) and LIGHT_STATE (1000) variables (discovered by name, falling back to those IDs). Exhaust devices are sent <code>ON</code> / <code>OFF</code>. Countdown end time is stored in PersistData.</p>
+  <p>Uses <code>C4:RegisterVariableListener</code> on each selected light proxy's LIGHT_LEVEL (1001) and LIGHT_STATE (1000) variables (discovered by name, falling back to those IDs) and on the chosen sensor variables (found with <code>C4:GetDeviceVariables</code>). Exhaust devices are sent <code>ON</code> / <code>OFF</code>. Countdown end times are stored in PersistData.</p>
 history:
+- '2026.12.31.3: Shower lights and clean air lights as separate triggers. Warm and cold season run times, season from an outdoor temperature sensor, the months, or fixed. Optional humidity target with a maximum run-on. Presets for different kinds of home. Any device can be the humidity or outdoor temperature sensor. Trigger Lights, Fan Start Delay and Run-On Time are replaced by the new settings.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: Own Composer icons (exhaust fan with timer badge).'
 - '2026.12.30.2: File renamed to exhaust_fan_timer.c4z.'

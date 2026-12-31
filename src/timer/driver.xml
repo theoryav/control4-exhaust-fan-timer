@@ -5,8 +5,8 @@
 	<name>Exhaust Fan Timer</name>
 	<model>Exhaust Fan Timer</model>
 	<created>10/21/2026 12:00</created>
-	<modified>12/31/2026 17:00</modified>
-	<version>2026123102</version>
+	<modified>12/31/2026 18:00</modified>
+	<version>2026123103</version>
 	<small image_source="c4z">icons/device_sm.png</small>
 	<large image_source="c4z">icons/device_lg.png</large>
 	<control>lua_gen</control>
@@ -39,22 +39,16 @@
 				<default>Yes</default>
 				<readonly>false</readonly>
 			</property>
-
 			<property>
-				<name>Header Trigger</name>
-				<type>LABEL</type>
-				<default>Trigger Lights (any on = exhaust on)</default>
-			</property>
-			<property>
-				<name>Trigger Lights</name>
-				<type>DEVICE_SELECTOR</type>
+				<name>Preset</name>
+				<type>LIST</type>
 				<items>
-					<item>light.c4i</item>
-					<item>light_v2.c4i</item>
-					<item>outlet_light.c4i</item>
+					<item>Standard - clear humidity all year</item>
+					<item>Dry winter - keep humidity when cold</item>
+					<item>Simple timer</item>
+					<item>Custom</item>
 				</items>
-				<multiselect>True</multiselect>
-				<default></default>
+				<default>Standard - clear humidity all year</default>
 				<readonly>false</readonly>
 			</property>
 			<property>
@@ -66,14 +60,47 @@
 				<readonly>false</readonly>
 			</property>
 			<property>
-				<name>Fan Start Delay (seconds)</name>
+				<name>Header Shower</name>
+				<type>LABEL</type>
+				<default>Shower Lights (fan starts at once)</default>
+			</property>
+			<property>
+				<name>Shower Lights</name>
+				<type>DEVICE_SELECTOR</type>
+				<items>
+					<item>light.c4i</item>
+					<item>light_v2.c4i</item>
+					<item>outlet_light.c4i</item>
+				</items>
+				<multiselect>True</multiselect>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Shower Start Delay (seconds)</name>
 				<type>RANGED_INTEGER</type>
 				<minimum>0</minimum>
 				<maximum>600</maximum>
-				<default>60</default>
+				<default>0</default>
 				<readonly>false</readonly>
 			</property>
-
+			<property>
+				<name>Header Clean</name>
+				<type>LABEL</type>
+				<default>Clean Air Lights (fan starts after a delay)</default>
+			</property>
+			<property>
+				<name>Clean Air Lights</name>
+				<type>DEVICE_SELECTOR</type>
+				<items>
+					<item>light.c4i</item>
+					<item>light_v2.c4i</item>
+					<item>outlet_light.c4i</item>
+				</items>
+				<multiselect>True</multiselect>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
 			<property>
 				<name>Header Exhaust</name>
 				<type>LABEL</type>
@@ -89,14 +116,6 @@
 				</items>
 				<multiselect>True</multiselect>
 				<default></default>
-				<readonly>false</readonly>
-			</property>
-			<property>
-				<name>Run-On Time (minutes)</name>
-				<type>RANGED_INTEGER</type>
-				<minimum>0</minimum>
-				<maximum>240</maximum>
-				<default>15</default>
 				<readonly>false</readonly>
 			</property>
 			<property>
@@ -117,7 +136,252 @@
 				<default>30</default>
 				<readonly>false</readonly>
 			</property>
-
+			<property>
+				<name>Header Season</name>
+				<type>LABEL</type>
+				<default>Season</default>
+			</property>
+			<property>
+				<name>Season Mode</name>
+				<type>LIST</type>
+				<items>
+					<item>Auto (outdoor temperature)</item>
+					<item>By month</item>
+					<item>Always warm</item>
+					<item>Always cold</item>
+				</items>
+				<default>Auto (outdoor temperature)</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Temperature Scale</name>
+				<type>LIST</type>
+				<items>
+					<item>Celsius</item>
+					<item>Fahrenheit</item>
+				</items>
+				<default>Celsius</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold Below (outdoor)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>-40</minimum>
+				<maximum>100</maximum>
+				<default>10</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Warm Above (outdoor)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>-40</minimum>
+				<maximum>110</maximum>
+				<default>15</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold Season Starts</name>
+				<type>LIST</type>
+				<items>
+					<item>January</item>
+					<item>February</item>
+					<item>March</item>
+					<item>April</item>
+					<item>May</item>
+					<item>June</item>
+					<item>July</item>
+					<item>August</item>
+					<item>September</item>
+					<item>October</item>
+					<item>November</item>
+					<item>December</item>
+				</items>
+				<default>November</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold Season Ends</name>
+				<type>LIST</type>
+				<items>
+					<item>January</item>
+					<item>February</item>
+					<item>March</item>
+					<item>April</item>
+					<item>May</item>
+					<item>June</item>
+					<item>July</item>
+					<item>August</item>
+					<item>September</item>
+					<item>October</item>
+					<item>November</item>
+					<item>December</item>
+				</items>
+				<default>March</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Season</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Header Warm</name>
+				<type>LABEL</type>
+				<default>Warm Season Run Times</default>
+			</property>
+			<property>
+				<name>Warm: Shower Run-On (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>240</maximum>
+				<default>20</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Warm: Shower Humidity Target (%)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>95</maximum>
+				<default>0</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Warm: Shower Maximum Run-On (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>1</minimum>
+				<maximum>240</maximum>
+				<default>60</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Warm: Clean Air Start Delay (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>120</maximum>
+				<default>5</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Warm: Clean Air Run-On (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>240</maximum>
+				<default>10</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Header Cold</name>
+				<type>LABEL</type>
+				<default>Cold Season Run Times</default>
+			</property>
+			<property>
+				<name>Cold: Shower Run-On (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>240</maximum>
+				<default>20</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold: Shower Humidity Target (%)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>95</maximum>
+				<default>0</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold: Shower Maximum Run-On (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>1</minimum>
+				<maximum>240</maximum>
+				<default>60</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold: Clean Air Start Delay (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>120</maximum>
+				<default>5</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Cold: Clean Air Run-On (minutes)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>240</maximum>
+				<default>10</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Header Sensors</name>
+				<type>LABEL</type>
+				<default>Sensors (optional)</default>
+			</property>
+			<property>
+				<name>Humidity Sensor</name>
+				<type>DEVICE_SELECTOR</type>
+				<items>
+					<item>midea_thermostat.c4z</item>
+					<item>thermostatV2.c4i</item>
+					<item>thermostat.c4i</item>
+				</items>
+				<multiselect>False</multiselect>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Humidity Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Humidity Variable</name>
+				<type>LIST</type>
+				<items>
+					<item>(automatic)</item>
+				</items>
+				<default>(automatic)</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Outdoor Temperature Sensor</name>
+				<type>DEVICE_SELECTOR</type>
+				<items>
+					<item>midea_thermostat.c4z</item>
+					<item>thermostatV2.c4i</item>
+					<item>thermostat.c4i</item>
+				</items>
+				<multiselect>False</multiselect>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Outdoor Temperature Device ID</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Outdoor Temperature Variable</name>
+				<type>LIST</type>
+				<items>
+					<item>(automatic)</item>
+				</items>
+				<default>(automatic)</default>
+				<readonly>false</readonly>
+			</property>
+			<property>
+				<name>Sensor Timeout (hours)</name>
+				<type>RANGED_INTEGER</type>
+				<minimum>0</minimum>
+				<maximum>72</maximum>
+				<default>12</default>
+				<readonly>false</readonly>
+			</property>
 			<property>
 				<name>Header Status</name>
 				<type>LABEL</type>
@@ -141,7 +405,18 @@
 				<default></default>
 				<readonly>true</readonly>
 			</property>
-
+			<property>
+				<name>Humidity</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
+			<property>
+				<name>Outdoor Temperature</name>
+				<type>STRING</type>
+				<default></default>
+				<readonly>true</readonly>
+			</property>
 			<property>
 				<name>Header Diagnostics</name>
 				<type>LABEL</type>
@@ -245,13 +520,29 @@
 			</command>
 			<command>
 				<name>Set Run-On Time</name>
-				<description>Set NAME run-on time to PARAM1 minutes</description>
+				<description>Set NAME shower run-on time (current season) to PARAM1 minutes</description>
 				<params>
 					<param>
 						<name>Minutes</name>
 						<type>RANGED_INTEGER</type>
 						<minimum>0</minimum>
 						<maximum>240</maximum>
+					</param>
+				</params>
+			</command>
+			<command>
+				<name>Set Season Mode</name>
+				<description>Set NAME season mode to PARAM1</description>
+				<params>
+					<param>
+						<name>Mode</name>
+						<type>LIST</type>
+						<items>
+							<item>Auto (outdoor temperature)</item>
+							<item>By month</item>
+							<item>Always warm</item>
+							<item>Always cold</item>
+						</items>
 					</param>
 				</params>
 			</command>
@@ -303,6 +594,11 @@
 			<id>4</id>
 			<name>Run-On Timer Cancelled</name>
 			<description>NAME run-on timer cancelled</description>
+		</event>
+		<event>
+			<id>5</id>
+			<name>Season Changed</name>
+			<description>NAME season changed (warm / cold)</description>
 		</event>
 	</events>
 </devicedata>

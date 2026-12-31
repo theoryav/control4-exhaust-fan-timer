@@ -3,6 +3,9 @@ package.path = "src/timer/?.lua;" .. package.path
 local CLOCK, MS = 1000000, 0
 local timers, nextTid = {}, 1
 os.time = function() return math.floor(CLOCK) end
+MONTH = 7   -- month the driver sees (os.date("%m"))
+local realDate = os.date
+os.date = function(fmt, t) if fmt == "%m" then return string.format("%02d", MONTH) end return realDate(fmt, t) end
 
 DEV, SENT, EVENTS, PROPS_OUT, VARS_OUT, LISTEN = {}, {}, {}, {}, {}, {}
 
@@ -39,12 +42,14 @@ function C4:GetDeviceVariable(id, v) return DEV[id] and DEV[id].vars[v] end
 function C4:GetDeviceVariables(id)
 	if not DEV[id] then return nil end
 	local t = {}
+	for vid, name in pairs(DEV[id].names or {}) do t[vid] = { name = name, value = DEV[id].vars[vid] } end
 	if DEV[id].vars[1000] then t[1000] = { name = "LIGHT_STATE", value = DEV[id].vars[1000] } end
 	if DEV[id].vars[1001] then t[1001] = { name = "LIGHT_LEVEL", value = DEV[id].vars[1001] } end
 	return t
 end
 function C4:RegisterVariableListener(id, v)
 	if not DEV[id] or DEV[id].vars[v] == nil then error("no var") end
+	if DEV[id].names then LISTEN[id .. ":" .. v] = true return end
 	LISTEN[id .. ":" .. v] = true
 	OnWatchedVariableChanged(id, v, DEV[id].vars[v])
 end
@@ -99,6 +104,8 @@ function reset()
 		[101] = { name = "Shower Light", vars = { [1000] = "0", [1001] = "0" } },
 		[102] = { name = "Vanity", vars = { [1000] = "0" } },
 		[201] = { name = "Exhaust Fan", vars = { [1000] = "0" } },
+		[301] = { name = "Heat Pump", names = { [5] = "HUMIDITY", [6] = "OUTDOOR_TEMP_C", [7] = "OUTDOOR_TEMP_F", [8] = "INDOOR_TEMP" },
+			vars = { [5] = "", [6] = "", [7] = "", [8] = "21" } },
 	}
 	SENT, EVENTS, PROPS_OUT, VARS_OUT, LISTEN = {}, {}, {}, {}, {}
 	timers = {}
@@ -107,18 +114,13 @@ end
 
 function boot(props, persist, exact)
 	reset()
-	Properties = {
-		["Automation Enabled"] = "Yes",
-		["Trigger Lights"] = "101,102",
-		["Exhaust Devices"] = "201",
-		["Minimum Level Counted As On (%)"] = "1",
-		["Fan Start Delay (seconds)"] = "0",
-		["Run-On Time (minutes)"] = "15",
-		["Manual Fan On Auto-Off"] = "No",
-		["Manual Fan On Auto-Off Time (minutes)"] = "30",
-		["Debug Mode"] = "Off",
-	}
-	if exact then Properties = {} end
+	Properties = {}
+	for k, v in pairs(XML_DEFAULTS) do Properties[k] = v end
+	if not exact then
+		Properties["Shower Lights"] = "101"
+		Properties["Clean Air Lights"] = "102"
+		Properties["Exhaust Devices"] = "201"
+	end
 	for k, v in pairs(props or {}) do Properties[k] = v end
 	PersistData = persist
 	-- every driver load is a fresh Lua state on the controller
@@ -129,6 +131,29 @@ function boot(props, persist, exact)
 	OnDriverInit()
 	OnDriverLateInit()
 	advance(2)
+end
+
+-- property defaults from driver.xml
+XML_DEFAULTS = {}
+do
+	local f = assert(io.open("src/timer/driver.xml")) local x = f:read("*a") f:close()
+	for body in x:gmatch("<property>(.-)</property>") do
+		local n = body:match("<name>(.-)</name>")
+		local ty = body:match("<type>(.-)</type>")
+		if n and ty ~= "LABEL" then XML_DEFAULTS[n] = body:match("<default>(.-)</default>") or "" end
+	end
+end
+
+-- set a sensor variable (as the Midea thermostat or any other device would)
+function setSensor(varId, value)
+	DEV[301].vars[varId] = tostring(value)
+	if LISTEN["301:" .. varId] then OnWatchedVariableChanged(301, varId, tostring(value)) end
+end
+
+-- change a property as Composer would
+function setProperty(name, value)
+	Properties[name] = value
+	OnPropertyChanged(name)
 end
 
 function fanOn() return DEV[201].vars[1000] == "1" end

@@ -2,6 +2,21 @@
   "family": "exhaust-fan-timer",
   "releases": [
     {
+      "version": "2026.12.31.3",
+      "status": "beta",
+      "critical": false,
+      "published": "2026-12-31",
+      "stable_since": null,
+      "notes": "Shower lights and clean air lights as separate triggers. Warm and cold season run times; season from an outdoor temperature sensor, the months, or fixed. Optional humidity target with a maximum run-on. Presets for different kinds of home. Any device can be the humidity or outdoor temperature sensor. Trigger Lights, Fan Start Delay and Run-On Time are replaced: set the new properties after updating (Composer may keep showing the old ones until the driver is re-added).",
+      "files": {
+        "exhaust_fan_timer.c4z": {
+          "version": "2026.12.31.3",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/2026.12.31.3/exhaust_fan_timer.c4z",
+          "sha256": "989cf50991952eb61256a5d661fdcde07dbbbffad8008c3a7b27f4451f40d3fc"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.2",
       "status": "beta",
       "critical": false,
