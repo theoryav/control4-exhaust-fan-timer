@@ -13,7 +13,7 @@ system, with no cloud service or extra hardware.
 
 | Driver | File | Type | Version | What it does |
 |---|---|---|---|---|
-| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2027.01.01.1 | Watches shower and clean air lights (and optional sensors) and switches exhaust devices on and off |
+| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2027.01.01.2 | Watches shower and clean air lights (and optional sensors) and switches exhaust devices on and off |
 
 ## Features
 
@@ -229,7 +229,7 @@ Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.
 | 2026.12.31.3 | 2026-12-31 | Shower and clean air lights as separate triggers; warm and cold season run times (season from an outdoor temperature sensor, the months, or fixed); optional humidity target with a maximum run-on; presets; any device as the humidity or outdoor temperature sensor. Replaces Trigger Lights, Fan Start Delay and Run-On Time. |
 | 2026.12.31.2 | 2026-12-31 | Documentation tab rewritten in the shared layout, with every property, action, command, event and variable explained. No changes to how the driver works. |
 | 2026.12.31.1 | 2026-12-31 | Own Composer icons. No changes to how the driver works. |
-| 2026.12.30.2 | 2026-12-30 | File renamed to `exhaust_fan_timer.c4z` (display name unchanged). |
+| 2027.01.01.2 | 2026-12-30 | File renamed to `exhaust_fan_timer.c4z` (display name unchanged). |
 | 2026.12.30.1 | 2026-12-30 | Withdrawn (published as `Exhaust Fan Timer.c4z`). Date-based versions, updates from GitHub, Driver Hub Diagnostics Report. Driver Version property replaced by Current Version. |
 | 4 | 2026-12-30 | Debug Mode turns itself off after 10 minutes. |
 | 3 | 2026-10-21 | Fan Start Delay (default 60 s) replaces Turn-On Delay; the fan always runs on for the Run-On Time after the lights go off. |

@@ -2,6 +2,21 @@
   "family": "exhaust-fan-timer",
   "releases": [
     {
+      "version": "2027.01.01.2",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Documentation only: new Ideas and examples section. No code changes.",
+      "files": {
+        "exhaust_fan_timer.c4z": {
+          "version": "2027.01.01.2",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/2027.01.01.2/exhaust_fan_timer.c4z",
+          "sha256": "6e4e29f571d0366346df2d4ffd28a04c038afed9643ca3ff131a212183e49d2c"
+        }
+      }
+    },
+    {
       "version": "2027.01.01.1",
       "status": "beta",
       "critical": false,

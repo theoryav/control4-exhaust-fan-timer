@@ -6,7 +6,7 @@
 	<model>Exhaust Fan Timer</model>
 	<created>10/21/2026 12:00</created>
 	<modified>01/01/2027 12:00</modified>
-	<version>2027010101</version>
+	<version>2027010102</version>
 	<small image_source="c4z">icons/device_sm.png</small>
 	<large image_source="c4z">icons/device_lg.png</large>
 	<control>lua_gen</control>

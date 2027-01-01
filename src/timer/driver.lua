@@ -12,7 +12,7 @@
 	room is back down to a target humidity, always with a maximum time as a backstop.
 ]]
 
-DRIVER_VERSION = "2027.01.01.1"
+DRIVER_VERSION = "2027.01.01.2"
 UPDATE_REPO = "theoryav/control4-exhaust-fan-timer"
 DRIVER_FILE = "exhaust_fan_timer.c4z"   -- published file name
 require("hub_reporter")

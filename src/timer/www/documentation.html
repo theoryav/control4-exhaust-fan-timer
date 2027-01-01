@@ -10,10 +10,10 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Exhaust Fan Timer</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.2</p>
 <p>Runs bathroom exhaust fans from the lights in the room. <b>Shower lights</b> start the fan straight away; <b>clean air lights</b> (vanity, ceiling) start it only after they have been on for a while. When the lights go off the fan runs on for a set time, then turns off.</p>
 <p>Run times can be different in a <b>warm</b> and a <b>cold season</b>. The season comes from an outdoor temperature sensor, from the calendar, or is fixed. An optional humidity sensor can end a shower run once the room is back down to a target humidity, always with a maximum time as a backstop. Any device in the project with a humidity or temperature variable can be the sensor.</p>
-<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Choosing a preset</a> &middot; <a href="#s2">How it works</a> &middot; <a href="#s3">Sensors</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
+<nav><a href="#setup">Setup</a> &middot; <a href="#s1">Choosing a preset</a> &middot; <a href="#s2">How it works</a> &middot; <a href="#s3">Sensors</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#ideas">Ideas and examples</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
 
 <h2 id="setup">Setup</h2>
 <ol>
@@ -157,6 +157,27 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>HUMIDITY</b></td><td>The humidity reading in %, empty when unavailable.</td></tr>
 </table>
 
+<h2 id="ideas">Ideas and examples</h2>
+<p>Ways to use this driver, with the reasons behind them. Adjust the names and numbers to your project.</p>
+<h3>Keep shower humidity in winter, in a home without a humidifier</h3>
+<p>Indoor air gets very dry in cold weather. In a home with no humidifier, the moisture from a shower is welcome, and running the exhaust fan for a long time also pulls out air you paid to heat. In summer the same moisture is a problem and should be cleared.</p>
+<p><b>How:</b> Choose the <b>Dry winter - keep humidity when cold</b> <b>Preset</b>. In the cold season the fan stops about a minute after the <b>Shower Lights</b> go off, or once <b>Humidity</b> falls to <b>Cold: Shower Humidity Target (%)</b>. In the warm season it clears humidity as usual.</p>
+<h3>Clear humidity all year, in a home with a humidifier or a humid climate</h3>
+<p>When a humidifier already keeps the air comfortable, or the climate is damp, shower moisture only adds condensation and mould risk, so the fan should clear it in every season.</p>
+<p><b>How:</b> Keep the default <b>Standard - clear humidity all year</b> <b>Preset</b>.</p>
+<h3>Let the outdoor temperature pick the season</h3>
+<p>Calendar months are only a guess: a mild November or a cold April would get the wrong behaviour. A heat pump or weather sensor already knows the real outdoor temperature.</p>
+<p><b>How:</b> Set <b>Season Mode</b> to <b>Auto (outdoor temperature)</b> and pick any device with an outdoor temperature variable as <b>Outdoor Temperature Sensor</b> (for example a heat pump thermostat's OUTDOOR_TEMP_C). Set <b>Cold Below (outdoor)</b> and <b>Warm Above (outdoor)</b>; between them the season stays as it is. With no reading the driver falls back to <b>Cold Season Starts</b> and <b>Cold Season Ends</b>. The <b>Season Changed</b> event and <b>SEASON</b> variable let other programming follow the same season.</p>
+<h3>Use a humidity sensor that only partly sees the bathroom</h3>
+<p>The nearest humidity sensor is often in a hallway or a thermostat in the next room, so it sees the shower's moisture late and only in part. A humidity stop alone could run the fan far too long, or stop it too early.</p>
+<p><b>How:</b> Set <b>Cold: Shower Humidity Target (%)</b> and also <b>Cold: Shower Maximum Run-On (minutes)</b> (and the Warm ones). The fan stops at the target or at the maximum, whichever comes first, and a missing or stale reading never keeps the fan on (<b>Sensor Timeout (hours)</b>).</p>
+<h3>Fresh air without starting the fan for a quick visit</h3>
+<p>For a toilet or vanity light, a fan that starts for a ten-second hand wash is noise for nothing. Starting only after the light has been on for a while, then running a short time after it goes off, clears odours when it matters.</p>
+<p><b>How:</b> Add those lights to <b>Clean Air Lights</b> and set <b>Warm: Clean Air Start Delay (minutes)</b> and <b>Warm: Clean Air Run-On (minutes)</b> (and the Cold ones). Shower lights stay in <b>Shower Lights</b>, which start the fan right away.</p>
+<h3>Pause the automation at night or for guests</h3>
+<p>Sometimes the fan noise is unwelcome, for example late at night next to a bedroom.</p>
+<p><b>How:</b> Run the <b>Disable Automation</b> command from a keypad button or a night scene, and <b>Enable Automation</b> in the morning. <b>AUTOMATION_ENABLED</b> shows the current state, and <b>Turn Exhaust Off Now</b> stops a run that has already started.</p>
+
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
 <li><b>Fan doesn't react:</b> open Device Diagnostics. Every device should list a level and/or state variable and show ON/OFF. UNKNOWN means the variable wasn't found &ndash; press Refresh Devices, and send the diagnostics text if it persists.</li>
@@ -178,6 +199,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.2</td><td>The Documentation tab has a new Ideas and examples section. No other changes.</td></tr>
 <tr><td class="n">2027.01.01.1</td><td>Settings the current choices leave unused are now hidden in Composer: the auto-off time, outdoor limits and months (by Season Mode), the run times of a season that never applies, the humidity settings without a humidity sensor, and Maximum Run-On while the humidity target is 0. They come back at once when they matter, and the Documentation tab lists them all. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.</td></tr>
 <tr><td class="n">2026.12.31.3</td><td>Shower lights and clean air lights as separate triggers. Warm and cold season run times, season from an outdoor temperature sensor, the months, or fixed. Optional humidity target with a maximum run-on. Presets for different kinds of home. Any device can be the humidity or outdoor temperature sensor. Trigger Lights, Fan Start Delay and Run-On Time are replaced by the new settings.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
