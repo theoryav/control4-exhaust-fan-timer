@@ -12,7 +12,7 @@
 	room is back down to a target humidity, always with a maximum time as a backstop.
 ]]
 
-DRIVER_VERSION = "2026.12.31.3"
+DRIVER_VERSION = "2027.01.01.1"
 UPDATE_REPO = "theoryav/control4-exhaust-fan-timer"
 DRIVER_FILE = "exhaust_fan_timer.c4z"   -- published file name
 require("hub_reporter")
@@ -885,12 +885,45 @@ PROPS = {
 	end,
 }
 
+-- Hide settings that the current choices leave unused (shown again as soon as
+-- they matter). Runs after every property change and at start-up, because
+-- Composer shows every property again after an update or a restart.
+function ShowHide()
+	local function show(name, on) pcall(C4.SetPropertyAttribs, C4, name, on and 0 or 1) end
+	local pr = Properties or {}
+	local mode = pr["Season Mode"] or "Auto (outdoor temperature)"
+	local auto = not (mode == "By month" or mode == "Always warm" or mode == "Always cold")
+	local fixed = (mode == "Always warm" or mode == "Always cold")
+	local hum = sensorDevice("humidity") ~= nil
+	local out = auto and sensorDevice("outdoor") ~= nil
+	show("Manual Fan On Auto-Off Time (minutes)", pr["Manual Fan On Auto-Off"] == "Yes")
+	for _, n in ipairs({ "Temperature Scale", "Cold Below (outdoor)", "Warm Above (outdoor)",
+		"Outdoor Temperature Sensor", "Outdoor Temperature Device ID", "Outdoor Temperature" }) do show(n, auto) end
+	show("Outdoor Temperature Variable", out)
+	show("Cold Season Starts", not fixed)
+	show("Cold Season Ends", not fixed)
+	for _, season in ipairs({ "Warm", "Cold" }) do
+		local used = not (mode == "Always warm" and season == "Cold") and not (mode == "Always cold" and season == "Warm")
+		show("Header " .. season, used)
+		show(season .. ": Shower Run-On (minutes)", used)
+		show(season .. ": Clean Air Start Delay (minutes)", used)
+		show(season .. ": Clean Air Run-On (minutes)", used)
+		show(season .. ": Shower Humidity Target (%)", used and hum)
+		show(season .. ": Shower Maximum Run-On (minutes)", used and hum
+			and (tonumber(pr[season .. ": Shower Humidity Target (%)"]) or 0) > 0)
+	end
+	show("Humidity Variable", hum)
+	show("Humidity", hum)
+	show("Sensor Timeout (hours)", hum or out)
+end
+
 function OnPropertyChanged(strProperty)
 	local fn = PROPS[strProperty]
 	if fn then
 		local ok, err = pcall(fn, Properties[strProperty], strProperty)
 		if not ok then print("[ExhaustFanTimer] property error: " .. tostring(err)) end
 	end
+	pcall(ShowHide)
 end
 
 function OnDriverInit()
@@ -927,6 +960,7 @@ function OnDriverLateInit()
 	end
 
 	READY = true
+	pcall(ShowHide)
 	rebuildWatches()
 	updateSeason()
 	scheduleEvaluate(1500)

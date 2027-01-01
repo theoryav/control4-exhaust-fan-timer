@@ -10,7 +10,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 </head><body>
 <!-- Made by tools/docgen.py from doc.yaml, driver.xml and driver.lua. Edit doc.yaml, not this file. -->
 <h1>Exhaust Fan Timer</h1>
-<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2026.12.31.3</p>
+<p class="meta">THEORY &middot; Steven Stogrin &middot; version 2027.01.01.1</p>
 <p>Runs bathroom exhaust fans from the lights in the room. <b>Shower lights</b> start the fan straight away; <b>clean air lights</b> (vanity, ceiling) start it only after they have been on for a while. When the lights go off the fan runs on for a set time, then turns off.</p>
 <p>Run times can be different in a <b>warm</b> and a <b>cold season</b>. The season comes from an outdoor temperature sensor, from the calendar, or is fixed. An optional humidity sensor can end a shower run once the room is back down to a target humidity, always with a maximum time as a backstop. Any device in the project with a humidity or temperature variable can be the sensor.</p>
 <nav><a href="#setup">Setup</a> &middot; <a href="#s1">Choosing a preset</a> &middot; <a href="#s2">How it works</a> &middot; <a href="#s3">Sensors</a> &middot; <a href="#properties">Properties</a> &middot; <a href="#actions">Actions</a> &middot; <a href="#programming">Programming</a> &middot; <a href="#troubleshooting">Troubleshooting</a> &middot; <a href="#updates">Updates</a> &middot; <a href="#hub">Driver Hub</a> &middot; <a href="#technical">Technical reference</a> &middot; <a href="#history">Version history</a></nav>
@@ -67,41 +67,41 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr class="grp"><td colspan="4">Exhaust Devices (fans)</td></tr>
 <tr><td class="n"><b>Exhaust Devices</b></td><td>Device</td><td></td><td>Fan switch(es) to turn on and off (sent ON / OFF).</td></tr>
 <tr><td class="n"><b>Manual Fan On Auto-Off</b></td><td>No / Yes</td><td>No</td><td>Yes = a fan turned on by hand with no lights asking for it turns off after the time below.</td></tr>
-<tr><td class="n"><b>Manual Fan On Auto-Off Time (minutes)</b></td><td>1 to 240</td><td>30</td><td>Time used for the manual auto-off.</td></tr>
+<tr><td class="n"><b>Manual Fan On Auto-Off Time (minutes)</b></td><td>1 to 240</td><td>30</td><td>Time used for the manual auto-off. <i>Shown only when <b>Manual Fan On Auto-Off</b> is Yes.</i></td></tr>
 <tr class="grp"><td colspan="4">Season</td></tr>
 <tr><td class="n"><b>Season Mode</b></td><td>Auto (outdoor temperature) / By month / Always warm / Always cold</td><td>Auto (outdoor temperature)</td><td>Auto (outdoor temperature, falling back to the months), By month, Always warm, or Always cold.</td></tr>
-<tr><td class="n"><b>Temperature Scale</b></td><td>Celsius / Fahrenheit</td><td>Celsius</td><td>Scale of the outdoor temperature sensor and of the two limits below.</td></tr>
-<tr><td class="n"><b>Cold Below (outdoor)</b></td><td>-40 to 100</td><td>10</td><td>Default 10 (Celsius). Below this the season turns cold.</td></tr>
-<tr><td class="n"><b>Warm Above (outdoor)</b></td><td>-40 to 110</td><td>15</td><td>Default 15 (Celsius). Above this the season turns warm. In between, the season doesn't change.</td></tr>
-<tr><td class="n"><b>Cold Season Starts</b></td><td>January / February / March / April / May / June / July / August / September / October / November / December</td><td>November</td><td>First month of the cold season, used for By month and when there is no outdoor reading.</td></tr>
-<tr><td class="n"><b>Cold Season Ends</b></td><td>January / February / March / April / May / June / July / August / September / October / November / December</td><td>March</td><td>Last month of the cold season.</td></tr>
+<tr><td class="n"><b>Temperature Scale</b></td><td>Celsius / Fahrenheit</td><td>Celsius</td><td>Scale of the outdoor temperature sensor and of the two limits below. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature).</i></td></tr>
+<tr><td class="n"><b>Cold Below (outdoor)</b></td><td>-40 to 100</td><td>10</td><td>Default 10 (Celsius). Below this the season turns cold. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature).</i></td></tr>
+<tr><td class="n"><b>Warm Above (outdoor)</b></td><td>-40 to 110</td><td>15</td><td>Default 15 (Celsius). Above this the season turns warm. In between, the season doesn't change. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature).</i></td></tr>
+<tr><td class="n"><b>Cold Season Starts</b></td><td>January / February / March / April / May / June / July / August / September / October / November / December</td><td>November</td><td>First month of the cold season, used for By month and when there is no outdoor reading. <i>Shown only when <b>Season Mode</b> is Auto or By month.</i></td></tr>
+<tr><td class="n"><b>Cold Season Ends</b></td><td>January / February / March / April / May / June / July / August / September / October / November / December</td><td>March</td><td>Last month of the cold season. <i>Shown only when <b>Season Mode</b> is Auto or By month.</i></td></tr>
 <tr><td class="n"><b>Season</b></td><td>Read-only</td><td></td><td>Read-only. The current season and why.</td></tr>
 <tr class="grp"><td colspan="4">Warm Season Run Times</td></tr>
-<tr><td class="n"><b><i>season</i>: Shower Run-On (minutes)</b></td><td>0 to 240</td><td>20</td><td>Minutes the fan runs after the last shower light goes off. 0 = off at once. One for each: Warm.</td></tr>
-<tr><td class="n"><b><i>season</i>: Shower Humidity Target (%)</b></td><td>0 to 95</td><td>0</td><td>0 = not used. With a humidity sensor, the fan keeps running after the run-on until the humidity is at or below this. One for each: Warm.</td></tr>
-<tr><td class="n"><b><i>season</i>: Shower Maximum Run-On (minutes)</b></td><td>1 to 240</td><td>60</td><td>Longest a shower run may last after the light goes off while waiting for the humidity target. One for each: Warm.</td></tr>
-<tr><td class="n"><b><i>season</i>: Clean Air Start Delay (minutes)</b></td><td>0 to 120</td><td>5</td><td>How long a clean air light must be on before the fan starts. One for each: Warm.</td></tr>
-<tr><td class="n"><b><i>season</i>: Clean Air Run-On (minutes)</b></td><td>0 to 240</td><td>10</td><td>Minutes the fan runs after the last clean air light goes off. One for each: Warm.</td></tr>
+<tr><td class="n"><b><i>season</i>: Shower Run-On (minutes)</b></td><td>0 to 240</td><td>20</td><td>Minutes the fan runs after the last shower light goes off. 0 = off at once. <i>Shown only when <b>Season Mode</b> is not Always cold.</i> One for each: Warm.</td></tr>
+<tr><td class="n"><b><i>season</i>: Shower Humidity Target (%)</b></td><td>0 to 95</td><td>0</td><td>0 = not used. With a humidity sensor, the fan keeps running after the run-on until the humidity is at or below this. <i>Shown only when a humidity sensor is chosen (and <b>Season Mode</b> is not Always cold).</i> One for each: Warm.</td></tr>
+<tr><td class="n"><b><i>season</i>: Shower Maximum Run-On (minutes)</b></td><td>1 to 240</td><td>60</td><td>Longest a shower run may last after the light goes off while waiting for the humidity target. <i>Shown only when a humidity sensor is chosen and <b>Warm: Shower Humidity Target (%)</b> is above 0.</i> One for each: Warm.</td></tr>
+<tr><td class="n"><b><i>season</i>: Clean Air Start Delay (minutes)</b></td><td>0 to 120</td><td>5</td><td>How long a clean air light must be on before the fan starts. <i>Shown only when <b>Season Mode</b> is not Always cold.</i> One for each: Warm.</td></tr>
+<tr><td class="n"><b><i>season</i>: Clean Air Run-On (minutes)</b></td><td>0 to 240</td><td>10</td><td>Minutes the fan runs after the last clean air light goes off. <i>Shown only when <b>Season Mode</b> is not Always cold.</i> One for each: Warm.</td></tr>
 <tr class="grp"><td colspan="4">Cold Season Run Times</td></tr>
-<tr><td class="n"><b><i>season</i>: Shower Run-On (minutes)</b></td><td>0 to 240</td><td>20</td><td>Minutes the fan runs after the last shower light goes off. 0 = off at once. One for each: Cold.</td></tr>
-<tr><td class="n"><b><i>season</i>: Shower Humidity Target (%)</b></td><td>0 to 95</td><td>0</td><td>0 = not used. With a humidity sensor, the fan keeps running after the run-on until the humidity is at or below this. One for each: Cold.</td></tr>
-<tr><td class="n"><b><i>season</i>: Shower Maximum Run-On (minutes)</b></td><td>1 to 240</td><td>60</td><td>Longest a shower run may last after the light goes off while waiting for the humidity target. One for each: Cold.</td></tr>
-<tr><td class="n"><b><i>season</i>: Clean Air Start Delay (minutes)</b></td><td>0 to 120</td><td>5</td><td>How long a clean air light must be on before the fan starts. One for each: Cold.</td></tr>
-<tr><td class="n"><b><i>season</i>: Clean Air Run-On (minutes)</b></td><td>0 to 240</td><td>10</td><td>Minutes the fan runs after the last clean air light goes off. One for each: Cold.</td></tr>
+<tr><td class="n"><b><i>season</i>: Shower Run-On (minutes)</b></td><td>0 to 240</td><td>20</td><td>Minutes the fan runs after the last shower light goes off. 0 = off at once. <i>Shown only when <b>Season Mode</b> is not Always warm.</i> One for each: Cold.</td></tr>
+<tr><td class="n"><b><i>season</i>: Shower Humidity Target (%)</b></td><td>0 to 95</td><td>0</td><td>0 = not used. With a humidity sensor, the fan keeps running after the run-on until the humidity is at or below this. <i>Shown only when a humidity sensor is chosen (and <b>Season Mode</b> is not Always warm).</i> One for each: Cold.</td></tr>
+<tr><td class="n"><b><i>season</i>: Shower Maximum Run-On (minutes)</b></td><td>1 to 240</td><td>60</td><td>Longest a shower run may last after the light goes off while waiting for the humidity target. <i>Shown only when a humidity sensor is chosen and <b>Cold: Shower Humidity Target (%)</b> is above 0.</i> One for each: Cold.</td></tr>
+<tr><td class="n"><b><i>season</i>: Clean Air Start Delay (minutes)</b></td><td>0 to 120</td><td>5</td><td>How long a clean air light must be on before the fan starts. <i>Shown only when <b>Season Mode</b> is not Always warm.</i> One for each: Cold.</td></tr>
+<tr><td class="n"><b><i>season</i>: Clean Air Run-On (minutes)</b></td><td>0 to 240</td><td>10</td><td>Minutes the fan runs after the last clean air light goes off. <i>Shown only when <b>Season Mode</b> is not Always warm.</i> One for each: Cold.</td></tr>
 <tr class="grp"><td colspan="4">Sensors (optional)</td></tr>
 <tr><td class="n"><b>Humidity Sensor</b></td><td>Device</td><td></td><td>Optional. A device with a humidity variable (e.g. a Midea Thermostat).</td></tr>
 <tr><td class="n"><b>Humidity Device ID</b></td><td>Text</td><td></td><td>Optional. Device ID of any other device to read humidity from; used instead of Humidity Sensor.</td></tr>
-<tr><td class="n"><b>Humidity Variable</b></td><td>(automatic)</td><td>(automatic)</td><td>Which of the device's variables holds the humidity. (automatic) picks one by name.</td></tr>
-<tr><td class="n"><b>Outdoor Temperature Sensor</b></td><td>Device</td><td></td><td>Optional. A device with an outdoor temperature variable.</td></tr>
-<tr><td class="n"><b>Outdoor Temperature Device ID</b></td><td>Text</td><td></td><td>Optional. Device ID of any other device to read the outdoor temperature from.</td></tr>
-<tr><td class="n"><b>Outdoor Temperature Variable</b></td><td>(automatic)</td><td>(automatic)</td><td>Which of the device's variables holds the outdoor temperature. (automatic) picks one by name.</td></tr>
-<tr><td class="n"><b>Sensor Timeout (hours)</b></td><td>0 to 72</td><td>12</td><td>Default 12. A reading that hasn't changed for this long counts as unavailable. 0 = never.</td></tr>
+<tr><td class="n"><b>Humidity Variable</b></td><td>(automatic)</td><td>(automatic)</td><td>Which of the device's variables holds the humidity. (automatic) picks one by name. <i>Shown only when a humidity sensor is chosen.</i></td></tr>
+<tr><td class="n"><b>Outdoor Temperature Sensor</b></td><td>Device</td><td></td><td>Optional. A device with an outdoor temperature variable. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature).</i></td></tr>
+<tr><td class="n"><b>Outdoor Temperature Device ID</b></td><td>Text</td><td></td><td>Optional. Device ID of any other device to read the outdoor temperature from. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature).</i></td></tr>
+<tr><td class="n"><b>Outdoor Temperature Variable</b></td><td>(automatic)</td><td>(automatic)</td><td>Which of the device's variables holds the outdoor temperature. (automatic) picks one by name. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature) and an outdoor temperature sensor is chosen.</i></td></tr>
+<tr><td class="n"><b>Sensor Timeout (hours)</b></td><td>0 to 72</td><td>12</td><td>Default 12. A reading that hasn't changed for this long counts as unavailable. 0 = never. <i>Shown only when a humidity sensor is chosen, or an outdoor sensor is in use.</i></td></tr>
 <tr class="grp"><td colspan="4">Status</td></tr>
 <tr><td class="n"><b>State</b></td><td>Read-only</td><td></td><td>Idle, Waiting (start delay), Exhaust on (lights on), Run-on timer, Run-on until humidity drops, Manual auto-off timer, or Fan turned off by hand.</td></tr>
 <tr><td class="n"><b>Time Remaining</b></td><td>Read-only</td><td></td><td>Countdown (m:ss) to the fan starting or stopping.</td></tr>
 <tr><td class="n"><b>Lights Currently On</b></td><td>Read-only</td><td></td><td>Which trigger lights are counted as on.</td></tr>
-<tr><td class="n"><b>Humidity</b></td><td>Read-only</td><td></td><td>Read-only. The humidity reading, or why it is unavailable.</td></tr>
-<tr><td class="n"><b>Outdoor Temperature</b></td><td>Read-only</td><td></td><td>Read-only. The outdoor temperature reading, or why it is unavailable.</td></tr>
+<tr><td class="n"><b>Humidity</b></td><td>Read-only</td><td></td><td>Read-only. The humidity reading, or why it is unavailable. <i>Shown only when a humidity sensor is chosen.</i></td></tr>
+<tr><td class="n"><b>Outdoor Temperature</b></td><td>Read-only</td><td></td><td>Read-only. The outdoor temperature reading, or why it is unavailable. <i>Shown only when <b>Season Mode</b> is Auto (outdoor temperature).</i></td></tr>
 <tr class="grp"><td colspan="4">Diagnostics</td></tr>
 <tr><td class="n"><b>Device Diagnostics</b></td><td>Read-only</td><td></td><td>Each selected light, fan and sensor, the variables being watched, their values and the result.</td></tr>
 <tr><td class="n"><b>Recent Activity</b></td><td>Read-only</td><td></td><td>Last 12 actions with times.</td></tr>
@@ -111,7 +111,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 <tr><td class="n"><b>Server Version</b></td><td>Read-only</td><td></td><td>Newest stable version on GitHub (after a check).</td></tr>
 <tr><td class="n"><b>Available Versions</b></td><td>(none)</td><td>(none)</td><td>Every newer version on GitHub, beta included. Pick one, then run <b>Install Selected Version</b>.</td></tr>
 <tr><td class="n"><b>Automatic Updates</b></td><td>Off / On</td><td>Off</td><td>On installs a stable release by itself once it has been stable for <b>Stable Days</b>, between 2 and 5 AM.</td></tr>
-<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it.</td></tr>
+<tr><td class="n"><b>Stable Days</b></td><td>0 to 90</td><td>7</td><td>Days a release must have been stable before <b>Automatic Updates</b> installs it. <i>Shown only when <b>Automatic Updates</b> is On.</i></td></tr>
 <tr><td class="n"><b>Update Status</b></td><td>Read-only</td><td></td><td>Result of the last update check or install.</td></tr>
 </table>
 
@@ -178,6 +178,7 @@ nav a{color:#2a5db0;text-decoration:none}.note{background:#f7f7f7;border-left:3p
 
 <h2 id="history">Version history</h2>
 <table><tr><th>Version</th><th>Changes</th></tr>
+<tr><td class="n">2027.01.01.1</td><td>Settings the current choices leave unused are now hidden in Composer: the auto-off time, outdoor limits and months (by Season Mode), the run times of a season that never applies, the humidity settings without a humidity sensor, and Maximum Run-On while the humidity target is 0. They come back at once when they matter, and the Documentation tab lists them all. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.</td></tr>
 <tr><td class="n">2026.12.31.3</td><td>Shower lights and clean air lights as separate triggers. Warm and cold season run times, season from an outdoor temperature sensor, the months, or fixed. Optional humidity target with a maximum run-on. Presets for different kinds of home. Any device can be the humidity or outdoor temperature sensor. Trigger Lights, Fan Start Delay and Run-On Time are replaced by the new settings.</td></tr>
 <tr><td class="n">2026.12.31.2</td><td>Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.</td></tr>
 <tr><td class="n">2026.12.31.1</td><td>Own Composer icons (exhaust fan with timer badge).</td></tr>

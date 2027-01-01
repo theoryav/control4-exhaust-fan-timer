@@ -7,7 +7,7 @@ MONTH = 7   -- month the driver sees (os.date("%m"))
 local realDate = os.date
 os.date = function(fmt, t) if fmt == "%m" then return string.format("%02d", MONTH) end return realDate(fmt, t) end
 
-DEV, SENT, EVENTS, PROPS_OUT, VARS_OUT, LISTEN = {}, {}, {}, {}, {}, {}
+DEV, SENT, EVENTS, PROPS_OUT, VARS_OUT, LISTEN, HIDDEN = {}, {}, {}, {}, {}, {}, {}
 
 local function notify(id, varId)
 	if LISTEN[id .. ":" .. varId] then OnWatchedVariableChanged(id, varId, DEV[id].vars[varId]) end
@@ -35,6 +35,8 @@ function C4:SetTimer(ms, fn, rep)
 	return t
 end
 function C4:UpdateProperty(n, v) PROPS_OUT[n] = v end
+HIDDEN = {}
+function C4:SetPropertyAttribs(n, a) HIDDEN[n] = (a == 1) or nil end
 function C4:SetVariable(n, v) VARS_OUT[n] = v end
 function C4:AddVariable(n, v) VARS_OUT[n] = v end
 function C4:FireEvent(n) table.insert(EVENTS, n) end

@@ -2,6 +2,21 @@
   "family": "exhaust-fan-timer",
   "releases": [
     {
+      "version": "2027.01.01.1",
+      "status": "beta",
+      "critical": false,
+      "published": "2027-01-01",
+      "stable_since": null,
+      "notes": "Settings that the current choices leave unused are hidden in Composer and come back when they matter. Updater 1.3.0 hides Stable Days while Automatic Updates is Off.",
+      "files": {
+        "exhaust_fan_timer.c4z": {
+          "version": "2027.01.01.1",
+          "url": "https://raw.githubusercontent.com/theoryav/control4-exhaust-fan-timer/main/c4z/2027.01.01.1/exhaust_fan_timer.c4z",
+          "sha256": "bb218927a10515845b968253453c1e4100961e447bdd941b05be2454762ba735"
+        }
+      }
+    },
+    {
       "version": "2026.12.31.3",
       "status": "beta",
       "critical": false,

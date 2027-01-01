@@ -393,4 +393,30 @@ for body in x:gmatch("<property>(.-)</property>") do
 end
 check("every writable property handled (" .. table.concat(missing, ", ") .. ")", #missing == 0)
 
+-- 37. Settings the current choices leave unused are hidden (and come back)
+boot({})
+check("hide: auto-off time hidden while Manual Fan On Auto-Off is No", HIDDEN["Manual Fan On Auto-Off Time (minutes)"])
+check("hide: no humidity sensor hides the humidity targets", HIDDEN["Warm: Shower Humidity Target (%)"] and HIDDEN["Cold: Shower Maximum Run-On (minutes)"] and HIDDEN["Humidity Variable"])
+check("hide: auto season keeps outdoor limits and months", not HIDDEN["Cold Below (outdoor)"] and not HIDDEN["Cold Season Starts"])
+check("hide: no sensors hides Sensor Timeout", HIDDEN["Sensor Timeout (hours)"])
+setProperty("Manual Fan On Auto-Off", "Yes")
+check("hide: auto-off time shown when turned on", not HIDDEN["Manual Fan On Auto-Off Time (minutes)"])
+setProperty("Season Mode", "Always warm")
+check("hide: always warm hides cold run times and outdoor settings", HIDDEN["Header Cold"] and HIDDEN["Cold: Shower Run-On (minutes)"]
+	and HIDDEN["Cold Below (outdoor)"] and HIDDEN["Cold Season Ends"] and not HIDDEN["Warm: Shower Run-On (minutes)"])
+setProperty("Season Mode", "By month")
+check("hide: by month shows months and both seasons, hides outdoor limits", not HIDDEN["Cold Season Starts"]
+	and not HIDDEN["Cold: Shower Run-On (minutes)"] and HIDDEN["Warm Above (outdoor)"] and HIDDEN["Outdoor Temperature Sensor"])
+setProperty("Humidity Sensor", "301")
+check("hide: humidity sensor shows targets, max run-on waits for a target", not HIDDEN["Warm: Shower Humidity Target (%)"]
+	and HIDDEN["Warm: Shower Maximum Run-On (minutes)"] and not HIDDEN["Sensor Timeout (hours)"])
+setProperty("Warm: Shower Humidity Target (%)", "60")
+check("hide: target above 0 shows maximum run-on", not HIDDEN["Warm: Shower Maximum Run-On (minutes)"] and HIDDEN["Cold: Shower Maximum Run-On (minutes)"])
+boot({ ["Season Mode"] = "Always cold", ["Manual Fan On Auto-Off"] = "Yes" })
+check("hide: applied again after a restart or update", HIDDEN["Header Warm"] and not HIDDEN["Header Cold"]
+	and not HIDDEN["Manual Fan On Auto-Off Time (minutes)"])
+check("hide: Stable Days hidden while Automatic Updates is Off", HIDDEN["Stable Days"])
+setProperty("Automatic Updates", "On")
+check("hide: Stable Days shown with Automatic Updates On", not HIDDEN["Stable Days"])
+
 summary()

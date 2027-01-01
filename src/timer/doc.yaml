@@ -115,6 +115,7 @@ technical: |
   <p>Updates come from <a href="https://github.com/theoryav/control4-exhaust-fan-timer">github.com/theoryav/control4-exhaust-fan-timer</a>. If the Driver Hub agent is installed, the driver also offers a read-only Diagnostics Report to it.</p>
   <p>Uses <code>C4:RegisterVariableListener</code> on each selected light proxy's LIGHT_LEVEL (1001) and LIGHT_STATE (1000) variables (discovered by name, falling back to those IDs) and on the chosen sensor variables (found with <code>C4:GetDeviceVariables</code>). Exhaust devices are sent <code>ON</code> / <code>OFF</code>. Countdown end times are stored in PersistData.</p>
 history:
+- '2027.01.01.1: Settings the current choices leave unused are now hidden in Composer: the auto-off time, outdoor limits and months (by Season Mode), the run times of a season that never applies, the humidity settings without a humidity sensor, and Maximum Run-On while the humidity target is 0. They come back at once when they matter, and the Documentation tab lists them all. Updater 1.3.0: Stable Days hidden while Automatic Updates is Off.'
 - '2026.12.31.3: Shower lights and clean air lights as separate triggers. Warm and cold season run times, season from an outdoor temperature sensor, the months, or fixed. Optional humidity target with a maximum run-on. Presets for different kinds of home. Any device can be the humidity or outdoor temperature sensor. Trigger Lights, Fan Start Delay and Run-On Time are replaced by the new settings.'
 - '2026.12.31.2: Documentation rewritten in the shared layout: every property, action, command, event, variable and connection is listed and explained. Nothing else changed.'
 - '2026.12.31.1: Own Composer icons (exhaust fan with timer badge).'
@@ -124,3 +125,27 @@ history:
 - '3 (2026-10-21): Fan Start Delay (default 60 s) replaces Turn-On Delay; removed "Run-On Only If Lights Were On At Least"; fan always runs on for the Run-On Time after lights go off.'
 - '2 (2026-10-21): Renamed to Exhaust Fan Timer.'
 - '1 (2026-10-21): Initial release.'
+shown_when:
+  Manual Fan On Auto-Off Time (minutes): <b>Manual Fan On Auto-Off</b> is Yes
+  Temperature Scale: <b>Season Mode</b> is Auto (outdoor temperature)
+  Cold Below (outdoor): <b>Season Mode</b> is Auto (outdoor temperature)
+  Warm Above (outdoor): <b>Season Mode</b> is Auto (outdoor temperature)
+  Outdoor Temperature Sensor: <b>Season Mode</b> is Auto (outdoor temperature)
+  Outdoor Temperature Device ID: <b>Season Mode</b> is Auto (outdoor temperature)
+  Outdoor Temperature: <b>Season Mode</b> is Auto (outdoor temperature)
+  Outdoor Temperature Variable: <b>Season Mode</b> is Auto (outdoor temperature) and an outdoor temperature sensor is chosen
+  Cold Season Starts: <b>Season Mode</b> is Auto or By month
+  Cold Season Ends: <b>Season Mode</b> is Auto or By month
+  'Warm: Shower Run-On (minutes)': <b>Season Mode</b> is not Always cold
+  'Warm: Clean Air Start Delay (minutes)': <b>Season Mode</b> is not Always cold
+  'Warm: Clean Air Run-On (minutes)': <b>Season Mode</b> is not Always cold
+  'Cold: Shower Run-On (minutes)': <b>Season Mode</b> is not Always warm
+  'Cold: Clean Air Start Delay (minutes)': <b>Season Mode</b> is not Always warm
+  'Cold: Clean Air Run-On (minutes)': <b>Season Mode</b> is not Always warm
+  'Warm: Shower Humidity Target (%)': a humidity sensor is chosen (and <b>Season Mode</b> is not Always cold)
+  'Cold: Shower Humidity Target (%)': a humidity sensor is chosen (and <b>Season Mode</b> is not Always warm)
+  'Warm: Shower Maximum Run-On (minutes)': 'a humidity sensor is chosen and <b>Warm: Shower Humidity Target (%)</b> is above 0'
+  'Cold: Shower Maximum Run-On (minutes)': 'a humidity sensor is chosen and <b>Cold: Shower Humidity Target (%)</b> is above 0'
+  Humidity Variable: a humidity sensor is chosen
+  Humidity: a humidity sensor is chosen
+  Sensor Timeout (hours): a humidity sensor is chosen, or an outdoor sensor is in use
