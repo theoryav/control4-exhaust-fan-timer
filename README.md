@@ -11,9 +11,11 @@ system, with no cloud service or extra hardware.
 
 ## Driver in this repo
 
-| Driver | File | Type | Version | What it does |
-|---|---|---|---|---|
-| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2027.01.01.2 | Watches shower and clean air lights (and optional sensors) and switches exhaust devices on and off |
+| Driver | File | Type | Version | Status | What it does |
+|---|---|---|---|---|---|
+| Exhaust Fan Timer | `exhaust_fan_timer.c4z` | Device (own proxy, no connections) | 2027.01.01.2 | beta | Watches shower and clean air lights (and optional sensors) and switches exhaust devices on and off |
+
+Status is the release status the updater sees in `releases.json` (beta, release candidate or stable). `python3 tools/readme_status.py` checks this table against it, and `--fix` updates it.
 
 ## Features
 
