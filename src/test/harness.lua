@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 -- Mock Control4 harness for src/timer/driver.lua (run from the repo root: lua5.1 src/test/tests.lua)
 package.path = "src/timer/?.lua;" .. package.path
 local CLOCK, MS = 1000000, 0

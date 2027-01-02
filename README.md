@@ -240,4 +240,4 @@ Documentation: each driver's Documentation tab (`src/<driver>/www/documentation.
 
 ## Licence
 
-Copyright 2026 THEORY. All rights reserved.
+Copyright (c) 2026-2027 Steven Stogrin and THEORY. Released under the MIT licence, see [LICENSE](LICENSE): anyone may use, change, share or sell this code, as long as the copyright and licence notice stay with it. It comes with no warranty.

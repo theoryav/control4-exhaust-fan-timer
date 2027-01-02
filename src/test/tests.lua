@@ -1,3 +1,4 @@
+-- Copyright (c) 2026-2027 Steven Stogrin and THEORY. MIT licence, see LICENSE in the source repository.
 dofile("src/test/harness.lua")
 -- Lights: 101 = shower light (dimmer), 102 = vanity / clean air light (switch), 201 = fan, 301 = heat pump (sensors)
 -- Defaults = Standard preset: shower starts at once, 20 min run-on; clean air after 5 min, 10 min run-on.
